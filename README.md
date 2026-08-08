@@ -172,7 +172,7 @@ npm run lint:fix
 npm run build
 ```
 
-`npm run build` emits to `dist/` via `tsc` plus `tsc-alias` (which rewrites `@`-prefixed path aliases so the emitted JavaScript resolves at runtime).
+`npm run build` bundles `src/` into `dist/` via [tsup](https://tsup.egoist.dev/) (esbuild). The ESM bundle inlines all `@`-prefixed path aliases and extensionless internal imports, so the emitted JavaScript resolves under plain Node without any runtime loader or post-processing. `src/index.ts` (library API) and `src/ts-inspect.ts` (CLI bin) are the two bundle entries.
 
 ## License
 

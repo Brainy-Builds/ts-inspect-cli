@@ -268,6 +268,8 @@ const config = [
 	// Applies to all TypeScript source files including .tsx.
 	// For .tsx files used in React projects: eslint.config.react.js adds the
 	// React-specific layer on top - this config is the shared foundation.
+	// tsconfig.eslint.json includes both src/ and root build configs so the
+	// type-aware rules can resolve every linted file.
 	// ══════════════════════════════════════════════════════════════════════════
 	{
 		files: [...TYPE_SCRIPT_FILES],
@@ -288,11 +290,12 @@ const config = [
 			parser: tseslint.parser,
 
 			parserOptions: {
-				// Uses a dedicated tsconfig that includes both src/ and tests/
-				// so type-aware rules resolve every linted file. For monorepos
-				// with per-package tsconfigs, replace the path string with
-				// `project: true` (typescript-eslint auto-detects the nearest tsconfig).
-				project: "./tsconfig.json",
+				// Uses a dedicated tsconfig that includes both src/ and the
+				// root build configs so type-aware rules resolve every linted
+				// file. For monorepos with per-package tsconfigs, replace the
+				// path string with `project: true` (typescript-eslint
+				// auto-detects the nearest tsconfig).
+				project: "./tsconfig.eslint.json",
 				tsconfigRootDir: __dirname,
 				sourceType: "module",
 				ecmaVersion: 2024,

@@ -3,7 +3,7 @@
  */
 
 /** Name of the TypeScript config the CLI loads through ts-morph. */
-export const TS_INSPECT_TSCONFIG_PATH: string = "tsconfigon";
+export const TS_INSPECT_TSCONFIG_PATH: string = "tsconfig.json";
 
 /** JSON indentation applied to the CLI's stdout envelope. */
 export const TS_INSPECT_JSON_INDENTATION: number = 2;
