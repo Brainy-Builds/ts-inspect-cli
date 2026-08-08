@@ -1,0 +1,58 @@
+{
+    "name": "ts-inspect",
+    "version": "0.1.0",
+    "description": "A read-only TypeScript semantic inspection CLI built on ts-morph",
+    "license": "MIT",
+    "author": {
+        "name": "Leo Marinchenko",
+        "url": "https://github.com/LeoMarinDev"
+    },
+    "type": "module",
+    "sideEffects": false,
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        }
+    },
+    "files": [
+        "dist",
+        "src",
+        "package.json"
+    ],
+    "peerDependencies": {
+        "@typescript-eslint/utils": "^8.65.0",
+        "eslint": ">=10.0.0",
+        "typescript": "^6.0.0"
+    },
+    "engines": {
+        "node": ">=20.19.0"
+    },
+    "scripts": {
+        "lint:fix": "eslint . --fix"
+    },
+    "devDependencies": {
+        "@eslint/eslintrc": "^3.3.0",
+        "@eslint/js": "^10.0.0",
+        "@typescript-eslint/parser": "^8.66.0",
+        "eslint": "^10.8.0",
+        "eslint-import-resolver-typescript": "^4.4.5",
+        "eslint-plugin-auto-inferred-types": "^0.1.1",
+        "eslint-plugin-import-x": "^4.17.1",
+        "globals": "^17.9.0",
+        "ts-morph": "^28.0.0",
+        "tsx": "^4.23.0",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.65.0"
+    },
+    "funding": {
+        "type": "custom",
+        "url": "https://brainybuilds.com/"
+    },
+    "publishConfig": {
+        "access": "public"
+    }
+}
