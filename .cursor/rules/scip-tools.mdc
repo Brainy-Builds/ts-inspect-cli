@@ -42,6 +42,7 @@ Always launch SCIP via `npm run`. The scripts handle paths and configuration con
 | `npm run scip:stats` | Print document/occurrence/definition counts |
 | `npm run scip:json` | Dump the full index as JSON (for piping to `jq`) |
 | `npm run scip:convert` | Convert the index to a SQLite database (for SQL queries) |
+| `npm run scip:sqlite` | Query the SQLite database (pass SQL after `--`) |
 | `npm run scip:snapshot` | Generate human-readable snapshot files with caret markers |
 
 ### Binaries and files
@@ -68,7 +69,7 @@ scip expt-convert  Convert a SCIP index to a SQLite database for SQL queries
 
 ## Critical: suppress npm preamble with `-s`
 
-`npm run` prints a preamble (script name + command) to **stdout** before the script runs. This breaks JSON parsing with `jq`. Always use the `-s` (or `--silent`) flag when piping `scip:json` output to `jq`:
+`npm run` prints a preamble (script name + command) to **stdout** before the script runs. This breaks JSON parsing with `jq` and pollutes query output. Always use the `-s` (or `--silent`) flag when piping `scip:json` output to `jq`, or when capturing `scip:sqlite` query results:
 
 ```bash
 # WRONG - npm preamble corrupts jq input
@@ -76,9 +77,15 @@ npm run scip:json | jq '.metadata'
 
 # CORRECT - -s suppresses the preamble
 npm run scip:json -s | jq '.metadata'
+
+# WRONG - npm preamble pollutes query output
+npm run scip:sqlite -- "SELECT COUNT(*) FROM documents;"
+
+# CORRECT - -s suppresses the preamble, -- passes the SQL
+npm run scip:sqlite -s -- "SELECT COUNT(*) FROM documents;"
 ```
 
-The `-s` flag is **not** needed for `scip:stats`, `scip:convert`, or `scip:snapshot` because their output is not piped to a JSON parser. It is only needed for `scip:json` (and any `npm run` whose stdout feeds `jq`).
+The `-s` flag is **not** needed for `scip:stats`, `scip:convert`, or `scip:snapshot` because their output is not piped to a parser. It is needed for `scip:json` (feeds `jq`) and `scip:sqlite` (clean query output).
 
 ## SCIP Data Model
 
@@ -208,7 +215,7 @@ npm run scip:convert
 
 This creates `tools/scip/scip.db`. Re-run it after `npm run scip:index` if you regenerate the index.
 
-**Step 2 - Query with `sqlite3`:**
+**Step 2 - Query with `scip:sqlite`:**
 
 The database has these tables:
 - `documents` - one row per file (`id`, `relative_path`, `language`)
@@ -217,56 +224,30 @@ The database has these tables:
 - `mentions` - links chunks to symbols (`chunk_id`, `symbol_id`, `role`)
 - `defn_enclosing_ranges` - definition ranges with file and symbol links
 
-`role = 1` means definition; `role = 0` means reference.
+`role = 1` means definition; `role = 0` means reference. Always use `-s` to suppress the npm preamble and `--` to pass the SQL query.
 
 **Find all references to a symbol (by name substring):**
 
 ```bash
-sqlite3 tools/scip/scip.db \
-"SELECT d.relative_path, m.role, gs.documentation
- FROM global_symbols gs
- JOIN mentions m ON m.symbol_id = gs.id
- JOIN chunks c ON c.id = m.chunk_id
- JOIN documents d ON d.id = c.document_id
- WHERE gs.symbol LIKE '%TsInspectCommand#'
- ORDER BY d.relative_path;"
+npm run scip:sqlite -s -- "SELECT d.relative_path, m.role, gs.documentation FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE gs.symbol LIKE '%TsInspectCommand#' ORDER BY d.relative_path;"
 ```
 
 **Find the definition file and signature for a symbol:**
 
 ```bash
-sqlite3 tools/scip/scip.db \
-"SELECT gs.symbol, gs.documentation, d.relative_path
- FROM global_symbols gs
- JOIN mentions m ON m.symbol_id = gs.id AND m.role = 1
- JOIN chunks c ON c.id = m.chunk_id
- JOIN documents d ON d.id = c.document_id
- WHERE gs.symbol LIKE '%TsInspectCommandError#';"
+npm run scip:sqlite -s -- "SELECT gs.symbol, gs.documentation, d.relative_path FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id AND m.role = 1 JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE gs.symbol LIKE '%TsInspectCommandError#';"
 ```
 
 **List all symbols defined in a specific file:**
 
 ```bash
-sqlite3 tools/scip/scip.db \
-"SELECT gs.symbol, gs.documentation
- FROM global_symbols gs
- JOIN mentions m ON m.symbol_id = gs.id AND m.role = 1
- JOIN chunks c ON c.id = m.chunk_id
- JOIN documents d ON d.id = c.document_id
- WHERE d.relative_path = 'src/config/TsInspect-config.ts';"
+npm run scip:sqlite -s -- "SELECT gs.symbol, gs.documentation FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id AND m.role = 1 JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE d.relative_path = 'src/config/TsInspect-config.ts';"
 ```
 
 **Find all files that reference a given file's symbols (import audit):**
 
 ```bash
-sqlite3 tools/scip/scip.db \
-"SELECT DISTINCT d.relative_path
- FROM global_symbols gs
- JOIN mentions m ON m.symbol_id = gs.id AND m.role = 0
- JOIN chunks c ON c.id = m.chunk_id
- JOIN documents d ON d.id = c.document_id
- WHERE gs.symbol LIKE '%inspectSignatures().'
-   AND d.relative_path != 'src/inspect-signatures.ts';"
+npm run scip:sqlite -s -- "SELECT DISTINCT d.relative_path FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id AND m.role = 0 JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE gs.symbol LIKE '%inspectSignatures().' AND d.relative_path != 'src/inspect-signatures.ts';"
 ```
 
 Note: SQLite `LIKE` is limited (no regex). For regex matching on symbols, use the JSON + jq strategy below.
@@ -601,9 +582,9 @@ This confirms the constructor takes a `TsInspectCommandErrorParams` object (per 
 
 ## Best Practices for Agents
 
-1. **Always launch SCIP via `npm run`**: Use `npm run scip:index`, `npm run scip:stats`, `npm run scip:json`, `npm run scip:convert`, `npm run scip:snapshot`. Never call `tools/scip/scip` directly - the npm scripts handle paths and flags consistently.
+1. **Always launch SCIP via `npm run`**: Use `npm run scip:index`, `npm run scip:stats`, `npm run scip:json`, `npm run scip:convert`, `npm run scip:sqlite`, `npm run scip:snapshot`. Never call `tools/scip/scip` or `sqlite3` directly - the npm scripts handle paths and flags consistently.
 
-2. **Use `-s` with `scip:json`**: `npm run` prints a preamble to stdout that breaks `jq`. Always use `npm run scip:json -s 2>/dev/null | jq ...`. The `-s` flag is not needed for the other scripts unless their output is also piped to a JSON parser.
+2. **Use `-s` with `scip:json` and `scip:sqlite`**: `npm run` prints a preamble to stdout that breaks `jq` and pollutes query output. Always use `npm run scip:json -s 2>/dev/null | jq ...` and `npm run scip:sqlite -s -- "SQL"`. The `-s` flag is not needed for the other scripts unless their output is piped to a parser. For `scip:sqlite`, always pass the SQL query after `--` so npm forwards it to `sqlite3`.
 
 3. **Regenerate before auditing**: Run `npm run scip:index` before querying if significant code has changed since the index was built. Check the index file's modification time with `ls -l tools/scip/index.scip`.
 
@@ -647,19 +628,8 @@ npm run scip:json -s 2>/dev/null \
 | jq -r '.documents[] as $d | $d.relative_path as $p | $d.occurrences[] | select(.symbol | test("SYMBOL_PATTERN")) | "\($p):\(.range[0]+1) role=\(.symbol_roles // 0)"'
 
 # Find all references to a symbol (SQLite)
-sqlite3 tools/scip/scip.db \
-"SELECT d.relative_path, m.role FROM global_symbols gs
- JOIN mentions m ON m.symbol_id = gs.id
- JOIN chunks c ON c.id = m.chunk_id
- JOIN documents d ON d.id = c.document_id
- WHERE gs.symbol LIKE '%SYMBOL_NAME%';"
+npm run scip:sqlite -s -- "SELECT d.relative_path, m.role FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE gs.symbol LIKE '%SYMBOL_NAME%';"
 
 # Find the definition of a symbol (SQLite)
-sqlite3 tools/scip/scip.db \
-"SELECT gs.symbol, gs.documentation, d.relative_path
- FROM global_symbols gs
- JOIN mentions m ON m.symbol_id = gs.id AND m.role = 1
- JOIN chunks c ON c.id = m.chunk_id
- JOIN documents d ON d.id = c.document_id
- WHERE gs.symbol LIKE '%SYMBOL_NAME%';"
+npm run scip:sqlite -s -- "SELECT gs.symbol, gs.documentation, d.relative_path FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id AND m.role = 1 JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE gs.symbol LIKE '%SYMBOL_NAME%';"
 ```

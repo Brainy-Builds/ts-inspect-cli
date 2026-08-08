@@ -40,6 +40,7 @@
         "scip:stats": "tools/scip/scip stats --from tools/scip/index.scip",
         "scip:json": "tools/scip/scip print --json tools/scip/index.scip",
         "scip:convert": "tools/scip/scip expt-convert --output tools/scip/scip.db tools/scip/index.scip",
+        "scip:sqlite": "sqlite3 tools/scip/scip.db",
         "scip:snapshot": "tools/scip/scip snapshot --from tools/scip/index.scip --to tools/scip/scip-snapshot --strict=false",
         "ts-inspect": "tsx src/ts-inspect.ts"
     },
