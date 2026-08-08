@@ -1,0 +1,669 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`runAtCommand with valid locations > matches the full DTO snapshot for the createdAt property signature 1`] = `
+{
+  "callSignatures": undefined,
+  "column": 2,
+  "definitions": [
+    {
+      "external": false,
+      "kind": "PropertySignature",
+      "location": {
+        "column": 2,
+        "file": "tests/fixtures/sample-project.ts",
+        "line": 12,
+      },
+    },
+  ],
+  "enclosingDeclaration": undefined,
+  "file": "tests/fixtures/sample-project.ts",
+  "line": 12,
+  "nodeKind": "PropertySignature",
+  "nodeText": {
+    "text": "readonly createdAt: Date;",
+    "truncated": false,
+  },
+  "properties": [
+    {
+      "location": {
+        "column": 6150,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "toString",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6168,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "toDateString",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6190,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "toTimeString",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6212,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "toLocaleString",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6236,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "toLocaleDateString",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6264,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "toLocaleTimeString",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6292,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "valueOf",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6309,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getTime",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6326,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getFullYear",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6347,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getUTCFullYear",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6371,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getMonth",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6389,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getUTCMonth",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6410,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getDate",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6427,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getUTCDate",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6447,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getDay",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6463,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getUTCDay",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6482,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getHours",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6500,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getUTCHours",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6521,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getMinutes",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6541,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getUTCMinutes",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6564,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getSeconds",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6584,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getUTCSeconds",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6607,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getMilliseconds",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6632,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getUTCMilliseconds",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6660,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "getTimezoneOffset",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6687,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setTime",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6715,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setMilliseconds",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6749,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setUTCMilliseconds",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6786,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setSeconds",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6827,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setUTCSeconds",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6871,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setMinutes",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6924,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setUTCMinutes",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 6980,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setHours",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 7045,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setUTCHours",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 7113,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setDate",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 7141,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setUTCDate",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 7172,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setMonth",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 7215,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setUTCMonth",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 7261,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setFullYear",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 7320,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "setUTCFullYear",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 7382,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "toUTCString",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 7403,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "toISOString",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 7424,
+        "file": "../../../../node_modules/typescript/lib/lib.es5.d.ts",
+        "line": 3,
+      },
+      "name": "toJSON",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 2014,
+        "file": "../../../../node_modules/typescript/lib/lib.scripthost.d.ts",
+        "line": 1,
+      },
+      "name": "getVarDate",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "() => VarDate",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 649,
+        "file": "../../../../node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts",
+        "line": 2,
+      },
+      "name": "__@toPrimitive@27",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "any",
+        "truncated": false,
+      },
+    },
+  ],
+  "symbol": "createdAt",
+  "type": {
+    "alias": undefined,
+    "display": "Date",
+    "intersection": false,
+    "kind": "type",
+    "resolved": "Date",
+    "truncated": false,
+    "union": false,
+  },
+}
+`;

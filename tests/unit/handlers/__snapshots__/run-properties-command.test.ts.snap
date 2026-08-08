@@ -1,0 +1,77 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`runPropertiesCommand on object types > returns the properties result for UserProfile with the expected DTO shape 1`] = `
+{
+  "intersectionMembers": undefined,
+  "kind": "InterfaceDeclaration",
+  "properties": [
+    {
+      "location": {
+        "column": 2,
+        "file": "tests/fixtures/sample-project.ts",
+        "line": 9,
+      },
+      "name": "id",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "number",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 2,
+        "file": "tests/fixtures/sample-project.ts",
+        "line": 10,
+      },
+      "name": "name",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "string",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 2,
+        "file": "tests/fixtures/sample-project.ts",
+        "line": 11,
+      },
+      "name": "email",
+      "optional": true,
+      "readonly": false,
+      "type": {
+        "text": "string | undefined",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 2,
+        "file": "tests/fixtures/sample-project.ts",
+        "line": 12,
+      },
+      "name": "createdAt",
+      "optional": false,
+      "readonly": true,
+      "type": {
+        "text": "Date",
+        "truncated": false,
+      },
+    },
+  ],
+  "resolvedType": {
+    "alias": undefined,
+    "display": "UserProfile",
+    "intersection": false,
+    "kind": "object",
+    "resolved": "UserProfile",
+    "truncated": false,
+    "union": false,
+  },
+  "symbol": "UserProfile",
+  "unionMembers": undefined,
+}
+`;

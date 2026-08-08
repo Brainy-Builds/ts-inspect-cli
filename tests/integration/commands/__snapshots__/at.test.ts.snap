@@ -1,0 +1,63 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`at command integration > matches the full DTO snapshot for a function declaration location 1`] = `
+{
+  "command": "at",
+  "ok": true,
+  "query": {
+    "file": undefined,
+    "location": "src/handlers/run-params-command.ts:43:1",
+    "symbol": undefined,
+  },
+  "result": {
+    "callSignatures": undefined,
+    "column": 1,
+    "definitions": [
+      {
+        "external": false,
+        "kind": "FunctionDeclaration",
+        "location": {
+          "column": 1,
+          "file": "src/handlers/run-params-command.ts",
+          "line": 43,
+        },
+      },
+    ],
+    "enclosingDeclaration": undefined,
+    "file": "src/handlers/run-params-command.ts",
+    "line": 43,
+    "nodeKind": "FunctionDeclaration",
+    "nodeText": {
+      "text": "function runParamsCommand(
+	params: RunSymbolCommandParams,
+): TsInspectCommandResult {
+	const {
+		argument,
+		projectContext,
+	}: RunSymbolCommandParams = params;
+
+	const {
+		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const declaration: Node = resolveSingleSymbol(
+		{
+			projectContext,
+			name: argument,
+		},
+	);
+
+	if (
+		isFunctionLikeDeclaration(
+			declaration,
+		) === false
+	) {
+		const unsupportedError: TsInspectCommandError = new TsInspectCommandError({
+			code: "UNSUPPORTED…",
+      "truncated": true,
+    },
+    "properties": undefined,
+    "symbol": "runParamsCommand",
+    "type": undefined,
+  },
+}
+`;

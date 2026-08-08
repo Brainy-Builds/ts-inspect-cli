@@ -1,0 +1,49 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`runTypeCommand in symbol mode for aliases and variables > matches the full DTO snapshot for the getUserById type result 1`] = `
+{
+  "location": {
+    "column": 1,
+    "file": "tests/fixtures/sample-project.ts",
+    "line": 40,
+  },
+  "nodeKind": "FunctionDeclaration",
+  "nodeText": {
+    "text": "export async function getUserById(
+	id: number,
+	options?: {
+		includeProfile: boolean;
+	},
+): Promise<UserProfile | null> {
+	const includeProfile: boolean = (
+		options === undefined
+			? false
+			: options.includeProfile
+	);
+	const userProfile: UserProfile | null = (
+		includeProfile === true
+			? {
+				id,
+				name: \`User \${id}\`,
+				createdAt: new Date(),
+			}
+			: null
+	);
+	const resultPromise: Promise<UserProfile | null> = Promise.resolve(
+		userProfile,
+	);
+	const result: UserProfile | nu…",
+    "truncated": true,
+  },
+  "symbol": "getUserById",
+  "type": {
+    "alias": undefined,
+    "display": "typeof getUserById",
+    "intersection": false,
+    "kind": "object",
+    "resolved": "typeof getUserById",
+    "truncated": false,
+    "union": false,
+  },
+}
+`;

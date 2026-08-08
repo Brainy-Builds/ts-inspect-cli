@@ -1,0 +1,213 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`inspectLocation on the DEFAULT_TIMEOUT variable declaration > matches the snapshot of the variable declaration 1`] = `
+{
+  "callSignatures": undefined,
+  "column": 15,
+  "definitions": [
+    {
+      "external": false,
+      "kind": "VariableDeclaration",
+      "location": {
+        "column": 15,
+        "file": "src/at-target.ts",
+        "line": 21,
+      },
+    },
+  ],
+  "enclosingDeclaration": undefined,
+  "file": "src/at-target.ts",
+  "line": 21,
+  "nodeKind": "VariableDeclaration",
+  "nodeText": {
+    "text": "DEFAULT_TIMEOUT: number = 5000",
+    "truncated": false,
+  },
+  "properties": undefined,
+  "symbol": "DEFAULT_TIMEOUT",
+  "type": {
+    "alias": undefined,
+    "display": "number",
+    "intersection": false,
+    "kind": "type",
+    "resolved": "number",
+    "truncated": false,
+    "union": false,
+  },
+}
+`;
+
+exports[`inspectLocation on the formatUser call expression > matches the snapshot of the call expression 1`] = `
+{
+  "callSignatures": undefined,
+  "column": 10,
+  "definitions": [],
+  "enclosingDeclaration": {
+    "kind": "FunctionDeclaration",
+    "location": {
+      "column": 2,
+      "file": "src/at-target.ts",
+      "line": 15,
+    },
+    "name": undefined,
+  },
+  "file": "src/at-target.ts",
+  "line": 18,
+  "nodeKind": "CallExpression",
+  "nodeText": {
+    "text": "formatUser(profile)",
+    "truncated": false,
+  },
+  "properties": undefined,
+  "symbol": undefined,
+  "type": undefined,
+}
+`;
+
+exports[`inspectLocation on the profile parameter identifier > matches the snapshot of the parameter identifier 1`] = `
+{
+  "callSignatures": undefined,
+  "column": 3,
+  "definitions": [
+    {
+      "external": false,
+      "kind": "Parameter",
+      "location": {
+        "column": 3,
+        "file": "src/at-target.ts",
+        "line": 8,
+      },
+    },
+  ],
+  "enclosingDeclaration": {
+    "kind": "FunctionDeclaration",
+    "location": {
+      "column": 2,
+      "file": "src/at-target.ts",
+      "line": 7,
+    },
+    "name": undefined,
+  },
+  "file": "src/at-target.ts",
+  "line": 8,
+  "nodeKind": "Identifier",
+  "nodeText": {
+    "text": "profile",
+    "truncated": false,
+  },
+  "properties": undefined,
+  "symbol": "profile",
+  "type": undefined,
+}
+`;
+
+exports[`inspectLocation on the profile parameter node > matches the snapshot of the parameter node 1`] = `
+{
+  "callSignatures": undefined,
+  "column": 3,
+  "definitions": [
+    {
+      "external": false,
+      "kind": "Parameter",
+      "location": {
+        "column": 3,
+        "file": "src/at-target.ts",
+        "line": 8,
+      },
+    },
+  ],
+  "enclosingDeclaration": {
+    "kind": "FunctionDeclaration",
+    "location": {
+      "column": 2,
+      "file": "src/at-target.ts",
+      "line": 7,
+    },
+    "name": undefined,
+  },
+  "file": "src/at-target.ts",
+  "line": 8,
+  "nodeKind": "Parameter",
+  "nodeText": {
+    "text": "profile: UserProfile",
+    "truncated": false,
+  },
+  "properties": [
+    {
+      "location": {
+        "column": 3,
+        "file": "src/at-target.ts",
+        "line": 3,
+      },
+      "name": "id",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "number",
+        "truncated": false,
+      },
+    },
+    {
+      "location": {
+        "column": 3,
+        "file": "src/at-target.ts",
+        "line": 4,
+      },
+      "name": "name",
+      "optional": false,
+      "readonly": false,
+      "type": {
+        "text": "string",
+        "truncated": false,
+      },
+    },
+  ],
+  "symbol": "profile",
+  "type": {
+    "alias": undefined,
+    "display": "UserProfile",
+    "intersection": false,
+    "kind": "type",
+    "resolved": "UserProfile",
+    "truncated": false,
+    "union": false,
+  },
+}
+`;
+
+exports[`inspectLocation on the profile.name property access > matches the snapshot of the property access 1`] = `
+{
+  "callSignatures": undefined,
+  "column": 28,
+  "definitions": [
+    {
+      "external": false,
+      "kind": "PropertySignature",
+      "location": {
+        "column": 3,
+        "file": "src/at-target.ts",
+        "line": 4,
+      },
+    },
+  ],
+  "enclosingDeclaration": {
+    "kind": "FunctionDeclaration",
+    "location": {
+      "column": 2,
+      "file": "src/at-target.ts",
+      "line": 7,
+    },
+    "name": undefined,
+  },
+  "file": "src/at-target.ts",
+  "line": 11,
+  "nodeKind": "PropertyAccessExpression",
+  "nodeText": {
+    "text": "profile.name",
+    "truncated": false,
+  },
+  "properties": undefined,
+  "symbol": "name",
+  "type": undefined,
+}
+`;

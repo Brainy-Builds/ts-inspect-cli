@@ -1,0 +1,48 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`signature command success envelope > matches the full DTO snapshot for the runTsInspect signatures 1`] = `
+{
+  "command": "signature",
+  "ok": true,
+  "query": {
+    "file": undefined,
+    "location": undefined,
+    "symbol": "runTsInspect",
+  },
+  "result": {
+    "callSignatures": [
+      {
+        "location": {
+          "column": 1,
+          "file": "src/cli/run-ts-inspect.ts",
+          "line": 88,
+        },
+        "parameters": [
+          {
+            "name": "tokens",
+            "optional": false,
+            "rest": false,
+            "type": {
+              "text": "string[]",
+              "truncated": false,
+            },
+          },
+        ],
+        "returnType": {
+          "text": "Promise<TsInspectResult>",
+          "truncated": false,
+        },
+        "typeParameters": [],
+      },
+    ],
+    "constructSignatures": [],
+    "kind": "FunctionDeclaration",
+    "location": {
+      "column": 1,
+      "file": "src/cli/run-ts-inspect.ts",
+      "line": 88,
+    },
+    "symbol": "runTsInspect",
+  },
+}
+`;

@@ -1,0 +1,81 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`runImportsCommand success > matches the full DTO snapshot for the imports-consumer fixture 1`] = `
+{
+  "file": "tests/fixtures/imports-consumer.ts",
+  "imports": [
+    {
+      "defaultImport": undefined,
+      "external": true,
+      "inProject": false,
+      "moduleSpecifier": "node:fs",
+      "namedImports": [
+        {
+          "alias": undefined,
+          "name": "readFileSync",
+          "typeOnly": false,
+        },
+      ],
+      "namespaceImport": undefined,
+      "resolvedPath": undefined,
+      "typeOnly": false,
+      "usesAlias": false,
+    },
+    {
+      "defaultImport": undefined,
+      "external": false,
+      "inProject": true,
+      "moduleSpecifier": "./sample-project",
+      "namedImports": [
+        {
+          "alias": undefined,
+          "name": "getUserById",
+          "typeOnly": false,
+        },
+        {
+          "alias": "RenamedAccount",
+          "name": "UserAccount",
+          "typeOnly": false,
+        },
+      ],
+      "namespaceImport": undefined,
+      "resolvedPath": "tests/fixtures/sample-project.ts",
+      "typeOnly": false,
+      "usesAlias": false,
+    },
+    {
+      "defaultImport": undefined,
+      "external": false,
+      "inProject": true,
+      "moduleSpecifier": "./sample-project",
+      "namedImports": [],
+      "namespaceImport": "sampleNamespace",
+      "resolvedPath": "tests/fixtures/sample-project.ts",
+      "typeOnly": false,
+      "usesAlias": false,
+    },
+    {
+      "defaultImport": undefined,
+      "external": false,
+      "inProject": true,
+      "moduleSpecifier": "./sample-project",
+      "namedImports": [
+        {
+          "alias": undefined,
+          "name": "Status",
+          "typeOnly": false,
+        },
+        {
+          "alias": undefined,
+          "name": "UserProfile",
+          "typeOnly": false,
+        },
+      ],
+      "namespaceImport": undefined,
+      "resolvedPath": "tests/fixtures/sample-project.ts",
+      "typeOnly": true,
+      "usesAlias": false,
+    },
+  ],
+}
+`;

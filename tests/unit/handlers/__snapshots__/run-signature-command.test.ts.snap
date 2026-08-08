@@ -1,0 +1,48 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`runSignatureCommand in symbol mode for functions > matches the full DTO snapshot for the getUserById signatures 1`] = `
+{
+  "callSignatures": [
+    {
+      "location": {
+        "column": 1,
+        "file": "tests/fixtures/sample-project.ts",
+        "line": 40,
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "optional": false,
+          "rest": false,
+          "type": {
+            "text": "number",
+            "truncated": false,
+          },
+        },
+        {
+          "name": "options",
+          "optional": true,
+          "rest": false,
+          "type": {
+            "text": "{ includeProfile: boolean; } | undefined",
+            "truncated": false,
+          },
+        },
+      ],
+      "returnType": {
+        "text": "Promise<UserProfile | null>",
+        "truncated": false,
+      },
+      "typeParameters": [],
+    },
+  ],
+  "constructSignatures": [],
+  "kind": "FunctionDeclaration",
+  "location": {
+    "column": 1,
+    "file": "tests/fixtures/sample-project.ts",
+    "line": 40,
+  },
+  "symbol": "getUserById",
+}
+`;

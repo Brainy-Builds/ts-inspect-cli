@@ -1,0 +1,91 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`inspectProperties over inline source text > matches the full DTO snapshot for the Shape common properties 1`] = `
+[
+  {
+    "location": {
+      "column": 4,
+      "file": "src/shape-union.ts",
+      "line": 4,
+    },
+    "name": "kind",
+    "optional": false,
+    "readonly": false,
+    "type": {
+      "text": ""circle"",
+      "truncated": false,
+    },
+  },
+]
+`;
+
+exports[`inspectUnionMembers > matches the full DTO snapshot for the Shape union members 1`] = `
+[
+  {
+    "display": "{ kind: "circle"; radius: number; }",
+    "properties": [
+      {
+        "location": {
+          "column": 4,
+          "file": "src/shape-union.ts",
+          "line": 4,
+        },
+        "name": "kind",
+        "optional": false,
+        "readonly": false,
+        "type": {
+          "text": ""circle"",
+          "truncated": false,
+        },
+      },
+      {
+        "location": {
+          "column": 4,
+          "file": "src/shape-union.ts",
+          "line": 5,
+        },
+        "name": "radius",
+        "optional": false,
+        "readonly": false,
+        "type": {
+          "text": "number",
+          "truncated": false,
+        },
+      },
+    ],
+  },
+  {
+    "display": "{ kind: "square"; side: number; }",
+    "properties": [
+      {
+        "location": {
+          "column": 4,
+          "file": "src/shape-union.ts",
+          "line": 8,
+        },
+        "name": "kind",
+        "optional": false,
+        "readonly": false,
+        "type": {
+          "text": ""square"",
+          "truncated": false,
+        },
+      },
+      {
+        "location": {
+          "column": 4,
+          "file": "src/shape-union.ts",
+          "line": 9,
+        },
+        "name": "side",
+        "optional": false,
+        "readonly": false,
+        "type": {
+          "text": "number",
+          "truncated": false,
+        },
+      },
+    ],
+  },
+]
+`;

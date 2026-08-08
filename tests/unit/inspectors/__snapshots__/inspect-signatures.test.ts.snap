@@ -1,0 +1,120 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`inspectConstructSignatures > matches the full DTO snapshot for the UserAccount constructor 1`] = `
+[
+  {
+    "location": {
+      "column": 2,
+      "file": "tests/fixtures/sample-project.ts",
+      "line": 24,
+    },
+    "parameters": [
+      {
+        "name": "config",
+        "optional": false,
+        "rest": false,
+        "type": {
+          "text": "{ id: number; role: string; }",
+          "truncated": false,
+        },
+      },
+    ],
+    "returnType": {
+      "text": "UserAccount",
+      "truncated": false,
+    },
+    "typeParameters": [],
+  },
+]
+`;
+
+exports[`inspectSignatures over an overloaded function > matches the full DTO snapshot for all overloads 1`] = `
+[
+  {
+    "location": {
+      "column": 1,
+      "file": "tests/fixtures/sample-project.ts",
+      "line": 68,
+    },
+    "parameters": [
+      {
+        "name": "x",
+        "optional": false,
+        "rest": false,
+        "type": {
+          "text": "string",
+          "truncated": false,
+        },
+      },
+    ],
+    "returnType": {
+      "text": "string",
+      "truncated": false,
+    },
+    "typeParameters": [],
+  },
+  {
+    "location": {
+      "column": 1,
+      "file": "tests/fixtures/sample-project.ts",
+      "line": 69,
+    },
+    "parameters": [
+      {
+        "name": "x",
+        "optional": false,
+        "rest": false,
+        "type": {
+          "text": "number",
+          "truncated": false,
+        },
+      },
+    ],
+    "returnType": {
+      "text": "number",
+      "truncated": false,
+    },
+    "typeParameters": [],
+  },
+]
+`;
+
+exports[`inspectSignatures over generic declarations > matches the full DTO snapshot for the generic function signature 1`] = `
+[
+  {
+    "location": {
+      "column": 2,
+      "file": "src/identity.ts",
+      "line": 2,
+    },
+    "parameters": [
+      {
+        "name": "value",
+        "optional": false,
+        "rest": false,
+        "type": {
+          "text": "T",
+          "truncated": false,
+        },
+      },
+      {
+        "name": "other",
+        "optional": false,
+        "rest": false,
+        "type": {
+          "text": "U",
+          "truncated": false,
+        },
+      },
+    ],
+    "returnType": {
+      "text": "T",
+      "truncated": false,
+    },
+    "typeParameters": [
+      "T",
+      "U",
+    ],
+  },
+]
+`;

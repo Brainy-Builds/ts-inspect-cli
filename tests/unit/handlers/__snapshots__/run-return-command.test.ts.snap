@@ -1,0 +1,23 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`runReturnCommand success > returns the return result for getUserById with the expected DTO shape 1`] = `
+{
+  "async": true,
+  "kind": "FunctionDeclaration",
+  "location": {
+    "column": 1,
+    "file": "tests/fixtures/sample-project.ts",
+    "line": 40,
+  },
+  "promise": true,
+  "promisePayload": {
+    "text": "UserProfile | null",
+    "truncated": false,
+  },
+  "returnType": {
+    "text": "Promise<UserProfile | null>",
+    "truncated": false,
+  },
+  "symbol": "getUserById",
+}
+`;

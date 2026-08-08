@@ -1,0 +1,64 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`params command success envelope > matches the full DTO snapshot for runParamsCommand 1`] = `
+{
+  "command": "params",
+  "ok": true,
+  "query": {
+    "file": undefined,
+    "location": undefined,
+    "symbol": "runParamsCommand",
+  },
+  "result": {
+    "kind": "FunctionDeclaration",
+    "location": {
+      "column": 1,
+      "file": "src/handlers/run-params-command.ts",
+      "line": 43,
+    },
+    "parameters": [
+      {
+        "hasInitializer": false,
+        "name": "params",
+        "optional": false,
+        "properties": [
+          {
+            "location": {
+              "column": 2,
+              "file": "src/types/handler-params-types.ts",
+              "line": 20,
+            },
+            "name": "argument",
+            "optional": false,
+            "readonly": false,
+            "type": {
+              "text": "string",
+              "truncated": false,
+            },
+          },
+          {
+            "location": {
+              "column": 2,
+              "file": "src/types/handler-params-types.ts",
+              "line": 21,
+            },
+            "name": "projectContext",
+            "optional": false,
+            "readonly": false,
+            "type": {
+              "text": "TsInspectProjectContext",
+              "truncated": false,
+            },
+          },
+        ],
+        "rest": false,
+        "type": {
+          "text": "RunSymbolCommandParams",
+          "truncated": false,
+        },
+      },
+    ],
+    "symbol": "runParamsCommand",
+  },
+}
+`;

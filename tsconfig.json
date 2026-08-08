@@ -25,6 +25,9 @@
 			"@types-internal/*": ["./src/types/*"]
 		}
 	},
-	"include": ["src"],
+	"include": [
+		"src",
+		"tests"
+	],
 	"exclude": ["node_modules"]
 }

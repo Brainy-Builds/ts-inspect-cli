@@ -1,0 +1,103 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`runExportsCommand on the default-exports fixture > matches the full DTO snapshot for the default-exports fixture 1`] = `
+{
+  "defaultExport": "default",
+  "exports": [
+    {
+      "kind": "Export",
+      "location": undefined,
+      "name": "default",
+      "reexported": false,
+      "sourceModule": undefined,
+      "valueOrType": "value",
+    },
+    {
+      "kind": "Export",
+      "location": {
+        "column": 1,
+        "file": "tests/fixtures/default-exports.ts",
+        "line": 6,
+      },
+      "name": "LocalWidget",
+      "reexported": false,
+      "sourceModule": undefined,
+      "valueOrType": "value",
+    },
+  ],
+  "file": "tests/fixtures/default-exports.ts",
+}
+`;
+
+exports[`runExportsCommand on the sample-project fixture > matches the full DTO snapshot for the sample-project exports 1`] = `
+{
+  "defaultExport": undefined,
+  "exports": [
+    {
+      "kind": "Export",
+      "location": undefined,
+      "name": "getUserById",
+      "reexported": false,
+      "sourceModule": undefined,
+      "valueOrType": "value",
+    },
+    {
+      "kind": "Export",
+      "location": undefined,
+      "name": "overloadedFunc",
+      "reexported": false,
+      "sourceModule": undefined,
+      "valueOrType": "value",
+    },
+    {
+      "kind": "Export",
+      "location": undefined,
+      "name": "asyncFetchData",
+      "reexported": false,
+      "sourceModule": undefined,
+      "valueOrType": "value",
+    },
+    {
+      "kind": "Export",
+      "location": undefined,
+      "name": "UserProfile",
+      "reexported": false,
+      "sourceModule": undefined,
+      "valueOrType": "type",
+    },
+    {
+      "kind": "Export",
+      "location": undefined,
+      "name": "Status",
+      "reexported": false,
+      "sourceModule": undefined,
+      "valueOrType": "type",
+    },
+    {
+      "kind": "Export",
+      "location": undefined,
+      "name": "UserAccount",
+      "reexported": false,
+      "sourceModule": undefined,
+      "valueOrType": "value",
+    },
+    {
+      "kind": "Export",
+      "location": undefined,
+      "name": "Direction",
+      "reexported": false,
+      "sourceModule": undefined,
+      "valueOrType": "type",
+    },
+    {
+      "kind": "Export",
+      "location": undefined,
+      "name": "DEFAULT_TIMEOUT",
+      "reexported": false,
+      "sourceModule": undefined,
+      "valueOrType": "value",
+    },
+  ],
+  "file": "tests/fixtures/sample-project.ts",
+}
+`;

@@ -1,0 +1,37 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`runParamsCommand success > returns the params result for getUserById with the expected DTO shape 1`] = `
+{
+  "kind": "FunctionDeclaration",
+  "location": {
+    "column": 1,
+    "file": "tests/fixtures/sample-project.ts",
+    "line": 40,
+  },
+  "parameters": [
+    {
+      "hasInitializer": false,
+      "name": "id",
+      "optional": false,
+      "properties": [],
+      "rest": false,
+      "type": {
+        "text": "number",
+        "truncated": false,
+      },
+    },
+    {
+      "hasInitializer": false,
+      "name": "options",
+      "optional": true,
+      "properties": [],
+      "rest": false,
+      "type": {
+        "text": "{ includeProfile: boolean; } | undefined",
+        "truncated": false,
+      },
+    },
+  ],
+  "symbol": "getUserById",
+}
+`;

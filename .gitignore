@@ -27,5 +27,8 @@ npm-debug.log*
 # build
 /dist
 
+# coverage
+/coverage
+
 # scip
 /tools/scip

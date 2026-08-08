@@ -1,0 +1,18 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`runDefinitionCommand success for other declarations > matches the full DTO snapshot for the getUserById definition 1`] = `
+{
+  "declarations": [
+    {
+      "external": false,
+      "kind": "FunctionDeclaration",
+      "location": {
+        "column": 1,
+        "file": "tests/fixtures/sample-project.ts",
+        "line": 40,
+      },
+    },
+  ],
+  "symbol": "getUserById",
+}
+`;

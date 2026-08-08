@@ -190,9 +190,14 @@ export const BASE_RESTRICTED_SYNTAX = Object.freeze([
 	// a call, await, arithmetic, &&/|| stacks, object/array literals, ternaries…"
 	// [argument!=null] excludes bare `return;` (void returns) - the AST sets
 	// argument to null for void returns, not undefined, so this check is precise.
+	// [argument.type!='AwaitExpression'] excludes `return await <identifier>`:
+	// @typescript-eslint/return-await: "always" requires return await inside async
+	// functions so errors are caught in the same try/catch block. Banning return
+	// await would create an irreconcilable rule conflict that --fix cannot resolve
+	// (return-await re-inserts the await, then this selector flags it again).
 	{
 		selector:
-			"ReturnStatement[argument!=null][argument.type!='Identifier']",
+			"ReturnStatement[argument!=null][argument.type!='Identifier'][argument.type!='AwaitExpression']",
 		message:
 			"TypeScript Rules: Return only an identifier. Assign calls, await expressions, literals, and composite expressions to a named binding first.",
 	},
@@ -978,6 +983,54 @@ const config = [
 			// trivially inferable (e.g. `PLUGIN_NAME: string = "..."`). Keeping it on
 			// would fight the auto-inferred-types typedef fixer.
 			"@typescript-eslint/no-inferrable-types": "off",
+		},
+	},
+
+	// - TEST FIXTURES OVERRIDE -------------------------
+	// Fixture files under tests/fixtures/ are test data, not production code.
+	// They intentionally exercise TypeScript constructs that the shared base
+	// rules forbid in shipped source: multi-parameter signatures (max-params)
+	// and class/interface declaration merging (no-unsafe-declaration-merging).
+	// The merge is the only legal single-file pattern that yields two
+	// same-named declaration nodes for the AMBIGUOUS_SYMBOL path.
+	// auto-inferred-types/typedef is disabled because the plugin cannot infer
+	// rest-parameter annotations and reports them without a fix.
+	{
+		files: [
+			"tests/fixtures/**/*.ts",
+		],
+		rules: {
+			"@typescript-eslint/no-unsafe-declaration-merging": "off",
+			"auto-inferred-types/typedef": "off",
+			"max-params": "off",
+		},
+	},
+
+	// - TEST UNIT OVERRIDE -------------------------
+	// Unit test files import the shared test helpers under tests/helpers/ via
+	// relative paths (../../helpers/...). The base config bans all ascending
+	// relative imports; for test files, keep the ban only for paths that reach
+	// into src/ so source access stays alias-only while helper imports work.
+	{
+		files: [
+			"tests/**/*.test.ts",
+		],
+		rules: {
+			"no-restricted-imports": [
+				"error",
+				{
+					patterns: [
+						{
+							group: [
+								"../src/**",
+								"../../src/**",
+							],
+							message:
+								"TypeScript Rules: Test files must import source modules via @-prefixed aliases, never ascending relative paths.",
+						},
+					],
+				},
+			],
 		},
 	},
 ];
