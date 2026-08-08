@@ -15,8 +15,14 @@
 		"useUnknownInCatchVariables": true,
 		"types": ["node"],
 		"paths": {
-			"@types-internal/*": ["./src/types/*"],
-			"@config/*": ["./src/config/*"]
+			"@cli/*": ["./src/cli/*"],
+			"@config/*": ["./src/config/*"],
+			"@handlers/*": ["./src/handlers/*"],
+			"@helpers/*": ["./src/helpers/*"],
+			"@inspectors/*": ["./src/inspectors/*"],
+			"@project/*": ["./src/project/*"],
+			"@resolvers/*": ["./src/resolvers/*"],
+			"@types-internal/*": ["./src/types/*"]
 		}
 	},
 	"include": ["src"],

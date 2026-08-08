@@ -7,11 +7,15 @@ import type {
 	BuildPropertyLocationParams,
 	InspectPropertiesParams,
 	InspectUnionMembersParams,
-	TsInspectLocation,
 	TsInspectPropertyDescription,
-	TsInspectTypeText,
 	TsInspectUnionMemberDescription,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/property-types.js";
+import type {
+	TsInspectLocation,
+} from "@types-internal/query-types.js";
+import type {
+	TsInspectTypeText,
+} from "@types-internal/type-description-types.js";
 
 import {
 	TS_INSPECT_MAX_PROPERTY_EXPANSION_DEPTH,
@@ -19,8 +23,10 @@ import {
 
 import {
 	getNodeLocation,
+} from "@helpers/node-location.js";
+import {
 	renderTypeText,
-} from "./ts-inspect-helpers.js";
+} from "@helpers/type-classification.js";
 
 import type {
 	Symbol as TsMorphSymbol,

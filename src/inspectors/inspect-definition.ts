@@ -1,11 +1,11 @@
 import type {
 	InspectDefinitionsParams,
 	TsInspectDeclarationInfo,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/definition-types.js";
 
 import {
 	getDeclarationInfo,
-} from "./ts-inspect-helpers.js";
+} from "@helpers/node-location.js";
 
 import type {
 	Node,

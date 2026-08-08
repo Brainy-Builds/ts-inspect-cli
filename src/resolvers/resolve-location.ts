@@ -8,15 +8,17 @@ import {
 } from "node:path";
 
 import type {
-	LoadSourceFileParams,
-	PositionFromLineAndColumnParams,
 	ResolvedFileSource,
 	ResolvedLocation,
+	TsInspectParsedLocation,
+} from "@types-internal/query-types.js";
+import type {
 	ResolveFilePathParams,
+	LoadSourceFileParams,
+	PositionFromLineAndColumnParams,
 	ResolveFileSourceParams,
 	ResolveLocationParams,
-	TsInspectParsedLocation,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/resolver-params-types.js";
 
 import {
 	TS_INSPECT_MAX_ANCESTOR_TRAVERSAL,

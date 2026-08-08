@@ -2,16 +2,20 @@ import type {
 	BuildParameterDescriptionParams,
 	InspectFunctionParametersParams,
 	TsInspectParameterDescription,
+} from "@types-internal/parameter-types.js";
+import type {
 	TsInspectPropertyDescription,
+} from "@types-internal/property-types.js";
+import type {
 	TsInspectTypeText,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/type-description-types.js";
 
 import {
-	inspectProperties,
-} from "./inspect-properties.js";
-import {
 	renderTypeText,
-} from "./ts-inspect-helpers.js";
+} from "@helpers/type-classification.js";
+import {
+	inspectProperties,
+} from "@inspectors/inspect-properties.js";
 
 import type {
 	ParameterDeclaration,

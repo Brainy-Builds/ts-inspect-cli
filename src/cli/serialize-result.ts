@@ -1,6 +1,6 @@
 import type {
 	TsInspectResult,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/result-types.js";
 
 import {
 	TS_INSPECT_JSON_INDENTATION,

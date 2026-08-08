@@ -1,11 +1,13 @@
 import type {
+	TsInspectDeclarationInfo,
+} from "@types-internal/definition-types.js";
+import type {
 	BuildCandidatesParams,
 	CollectMatchingDeclarationsParams,
 	ResolveTsInspectSymbolParams,
-	TsInspectDeclarationInfo,
 	TsInspectSymbolCandidate,
 	TsInspectSymbolResolution,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/symbol-types.js";
 
 import {
 	TS_INSPECT_MAX_AMBIGUITY_CANDIDATES,
@@ -14,7 +16,7 @@ import {
 import {
 	getDeclarationInfo,
 	getRepoRelativeSourcePath,
-} from "./ts-inspect-helpers.js";
+} from "@helpers/node-location.js";
 
 import type {
 	ClassDeclaration,

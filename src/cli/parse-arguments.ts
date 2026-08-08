@@ -2,25 +2,18 @@ import {
 	parseArgs,
 } from "node:util";
 
-import {
-	TsInspectCommandError,
-} from "@types-internal/TsInspect-types.js";
+
 import type {
 	TsInspectCommand,
 	TsInspectParsedArguments,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/commands-types.js";
+import {
+	TsInspectCommandError,
+} from "@types-internal/commands-types.js";
 
-const TS_INSPECT_COMMANDS: TsInspectCommand[] = [
-	"params",
-	"return",
-	"properties",
-	"type",
-	"signature",
-	"definition",
-	"at",
-	"imports",
-	"exports",
-];
+import {
+	TS_INSPECT_COMMANDS,
+} from "@config/TsInspect-config.js";
 
 /**
  * Parse the CLI arguments into a validated command plus a single argument.
@@ -57,9 +50,7 @@ function parseTsInspectArguments(
 	}
 
 	const commandToken: string = positionals[0];
-	const isCommandValid: boolean = (
-		TS_INSPECT_COMMANDS as string[]
-	).includes(commandToken);
+	const isCommandValid: boolean = TS_INSPECT_COMMANDS.includes(commandToken);
 
 	if (
 		isCommandValid === false

@@ -4,11 +4,11 @@ import type {
 	InspectImportsParams,
 	TsInspectImportDescription,
 	TsInspectNamedImportDescription,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/imports-types.js";
 
 import {
 	getRepoRelativeSourcePath,
-} from "./ts-inspect-helpers.js";
+} from "@helpers/node-location.js";
 
 import type {
 	Identifier,

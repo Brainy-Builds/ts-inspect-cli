@@ -7,12 +7,14 @@ import type {
 	TsInspectExportDescription,
 	TsInspectExportValueOrType,
 	TsInspectExportsInfo,
+} from "@types-internal/exports-types.js";
+import type {
 	TsInspectLocation,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/query-types.js";
 
 import {
 	getNodeLocation,
-} from "./ts-inspect-helpers.js";
+} from "@helpers/node-location.js";
 
 import type {
 	ExportDeclaration,

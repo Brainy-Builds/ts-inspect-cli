@@ -12,7 +12,7 @@ import {
 
 import type {
 	TsInspectProjectContext,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/query-types.js";
 
 import {
 	TS_INSPECT_TSCONFIG_PATH,

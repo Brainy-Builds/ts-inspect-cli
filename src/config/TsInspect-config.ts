@@ -8,6 +8,22 @@ export const TS_INSPECT_TSCONFIG_PATH: string = "tsconfig.json";
 /** JSON indentation applied to the CLI's stdout envelope. */
 export const TS_INSPECT_JSON_INDENTATION: number = 2;
 
+/** Number of leading tokens in a raw Node argv array before the user-supplied ones. */
+export const TS_INSPECT_PROCESS_ARGV_TOKEN_OFFSET: number = 2;
+
+/** The supported CLI commands, in display order. */
+export const TS_INSPECT_COMMANDS: string[] = [
+	"params",
+	"return",
+	"properties",
+	"type",
+	"signature",
+	"definition",
+	"at",
+	"imports",
+	"exports",
+];
+
 /** Exit code emitted when a query succeeds. */
 export const TS_INSPECT_EXIT_CODE_SUCCESS: number = 0;
 

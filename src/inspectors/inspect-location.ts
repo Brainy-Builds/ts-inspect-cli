@@ -3,35 +3,47 @@ import {
 } from "ts-morph";
 
 import type {
+	TsInspectDeclarationInfo,
+} from "@types-internal/definition-types.js";
+import type {
 	BuildLocationDefinitionsParams,
 	BuildLocationSignaturesParams,
 	BuildLocationSnapshotParams,
-	BuildLocationTypeDescriptionParams,
 	FindEnclosingDeclarationParams,
 	InspectLocationParams,
 	TsInspectAtResult,
-	TsInspectDeclarationInfo,
 	TsInspectEnclosingDeclaration,
-	TsInspectLocation,
 	TsInspectLocationSnapshot,
+} from "@types-internal/location-types.js";
+import type {
 	TsInspectPropertyDescription,
+} from "@types-internal/property-types.js";
+import type {
+	TsInspectLocation,
+} from "@types-internal/query-types.js";
+import type {
 	TsInspectSignatureDescription,
+} from "@types-internal/signature-types.js";
+import type {
+	BuildLocationTypeDescriptionParams,
 	TsInspectTypeDescription,
 	TsInspectTypeText,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/type-description-types.js";
 
 import {
-	inspectProperties,
-} from "./inspect-properties.js";
-import {
-	inspectCallSignatures,
-} from "./inspect-signatures.js";
-import {
-	boundNodeText,
 	getDeclarationInfo,
 	getNodeLocation,
 	getRepoRelativePath,
-} from "./ts-inspect-helpers.js";
+} from "@helpers/node-location.js";
+import {
+	boundNodeText,
+} from "@helpers/text-bounding.js";
+import {
+	inspectProperties,
+} from "@inspectors/inspect-properties.js";
+import {
+	inspectCallSignatures,
+} from "@inspectors/inspect-signatures.js";
 
 import type {
 	SourceFile,

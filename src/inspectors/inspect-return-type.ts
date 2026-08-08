@@ -2,12 +2,14 @@ import type {
 	GetPromisePayloadParams,
 	InspectReturnTypeParams,
 	TsInspectReturnInfo,
+} from "@types-internal/return-types.js";
+import type {
 	TsInspectTypeText,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/type-description-types.js";
 
 import {
 	renderTypeText,
-} from "./ts-inspect-helpers.js";
+} from "@helpers/type-classification.js";
 
 import type {
 	Symbol,

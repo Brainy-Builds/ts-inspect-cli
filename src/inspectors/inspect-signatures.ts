@@ -3,19 +3,25 @@ import {
 } from "ts-morph";
 
 import type {
+	TsInspectLocation,
+} from "@types-internal/query-types.js";
+import type {
 	BuildSignatureDescriptionParams,
 	BuildSignatureParameterParams,
 	InspectSignaturesParams,
-	TsInspectLocation,
 	TsInspectSignatureDescription,
 	TsInspectSignatureParameterDescription,
+} from "@types-internal/signature-types.js";
+import type {
 	TsInspectTypeText,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/type-description-types.js";
 
 import {
 	getNodeLocation,
+} from "@helpers/node-location.js";
+import {
 	renderTypeText,
-} from "./ts-inspect-helpers.js";
+} from "@helpers/type-classification.js";
 
 import type {
 	ParameterDeclaration,

@@ -3,7 +3,7 @@ import type {
 	BuildTypeDescriptionParams,
 	TsInspectTypeDescription,
 	TsInspectTypeText,
-} from "@types-internal/TsInspect-types.js";
+} from "@types-internal/type-description-types.js";
 
 import {
 	TS_INSPECT_MAX_TYPE_TEXT_LENGTH,
@@ -13,7 +13,7 @@ import {
 	describeTypeKind,
 	getTypeAliasName,
 	renderTypeText,
-} from "./ts-inspect-helpers.js";
+} from "@helpers/type-classification.js";
 
 /**
  * Build a semantic type description DTO from a resolved type.

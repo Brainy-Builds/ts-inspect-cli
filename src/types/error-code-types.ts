@@ -1,0 +1,17 @@
+/**
+ * Bounded union of structured error codes emitted by the ts-inspect CLI.
+ */
+export type TsInspectErrorCode =
+	| "INVALID_COMMAND"
+	| "INVALID_ARGUMENT"
+	| "INVALID_LOCATION"
+	| "FILE_NOT_FOUND"
+	| "SOURCE_FILE_NOT_FOUND"
+	| "SYMBOL_NOT_FOUND"
+	| "AMBIGUOUS_SYMBOL"
+	| "TYPE_NOT_OBJECT_LIKE"
+	| "SIGNATURE_NOT_FOUND"
+	| "DECLARATION_NOT_FOUND"
+	| "UNSUPPORTED_DECLARATION"
+	| "PROJECT_INITIALIZATION_FAILED"
+	| "INSPECTION_FAILED";
