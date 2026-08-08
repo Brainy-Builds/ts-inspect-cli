@@ -1,5 +1,7 @@
 ---
 alwaysApply: true
+description: Use SCIP (Semantic Code Intelligence Protocol) via the scip CLI to find symbol definitions, references, signatures, and audit Code Rules compliance without reading files.
+globs: ["**/*.ts", "**/*.tsx"]
 ---
 
 # SCIP Code Intelligence for AI Agents
@@ -110,7 +112,7 @@ npm run scip:json -s 2>/dev/null | jq '.metadata'
 }
 ```
 
-The index has 19 documents (all under `src/`), 0 external symbols, and only roles `0` (reference) and `1` (definition) are used.
+The index has 53 documents (all under `src/`), 0 external symbols, and only role `1` (definition) plus `null` (reference) appear in JSON output.
 
 ### Symbol string format
 
@@ -151,7 +153,7 @@ The `symbol_roles` field is a bitset:
 - `2` - Import
 - `4` - Write access
 
-In this project's index, only `0` and `1` appear. In JSON, `symbol_roles` may be `null` when absent - always coalesce with `// 0` in jq so filters stay consistent.
+In this project's index, only `1` (definition) and `null` (reference) appear. In JSON, `symbol_roles` may be `null` when absent - always coalesce with `// 0` in jq so filters stay consistent.
 
 ### Documentation
 
@@ -192,7 +194,7 @@ This is how you inspect a symbol's **type signature** and **JSDoc** without open
 
 | Suffix in symbol string | Meaning | Example from this repo |
 |--------------------------|---------|---------|
-| `#` | Type (interface, class, type alias) | `...TsInspect-types.ts`/TsInspectCommand#` |
+| `#` | Type (interface, class, type alias) | `...commands-types.ts`/TsInspectCommand#` |
 | `.` | Term (variable, const, property) | `...TsInspect-config.ts`/TS_INSPECT_TSCONFIG_PATH.` |
 | `().` | Function | `...inspect-signatures.ts`/inspectSignatures().` |
 | `()` | Method | (not used in this repo; no classes with methods) |
@@ -336,8 +338,7 @@ npm run scip:snapshot
 Then read any generated snapshot file under `tools/scip/scip-snapshot/` to see inline symbol annotations like:
 
 ```
-  /** Name of the TypeScript config the CLI loads through ts-morph. */
-  export const TS_INSPECT_TSCONFIG_PATH: string = "tsconfig.json";
+  export const TS_INSPECT_TSCONFIG_PATH: string = "tsconfigon";
 //             ^^^^^^^^^^^^^^^^^^^^^^^^ definition scip-typescript npm ts-inspect 0.1.0 src/config/`TsInspect-config.ts`/TS_INSPECT_TSCONFIG_PATH.
 //                                      documentation
 //                                      > ```ts
@@ -402,12 +403,12 @@ npm run scip:json -s 2>/dev/null \
 Output (verified):
 
 ```
-src/config/TsInspect-config.ts:18 role=1
-src/ts-inspect-helpers.ts:18 role=0
-src/ts-inspect-helpers.ts:185 role=0
+src/config/TsInspect-config.ts:34 role=1
+src/helpers/text-bounding.ts:7 role=0
+src/helpers/text-bounding.ts:23 role=0
 ```
 
-`role=1` is the definition in `TsInspect-config.ts`; `role=0` are the two usages in `ts-inspect-helpers.ts`. This confirms the constant is imported via the `@config/` alias and not re-declared inline (no DRY violation).
+`role=1` is the definition in `TsInspect-config.ts`; `role=0` are the two usages in `text-bounding.ts`. This confirms the constant is imported via the `@config/` alias and not re-declared inline (no DRY violation).
 
 ### Example 3: Audit config literals defined outside `./src/config/**`
 
@@ -431,11 +432,10 @@ npm run scip:json -s 2>/dev/null \
 Output (verified):
 
 ```
-src/parse-ts-inspect-arguments.ts  ```ts var TS_INSPECT_COMMANDS: TsInspectCommand[] ```
-src/resolve-ts-inspect-location.ts  ```ts var LOCATION_PATTERN: RegExp ```
+src/resolvers/resolve-location.ts  ```ts var LOCATION_PATTERN: RegExp ```
 ```
 
-Review each result: `TS_INSPECT_COMMANDS` and `LOCATION_PATTERN` are file-local constants not exported outside their modules. If they were exported and shared, they would belong in `./src/config/**` per the Code Rules.
+Review each result: `LOCATION_PATTERN` is a file-local constant not exported outside its module. If it were exported and shared, it would belong in `./src/config/**` per the Code Rules.
 
 ### Example 4: Audit interface declarations outside `./src/types/**`
 
@@ -456,7 +456,7 @@ npm run scip:json -s 2>/dev/null \
 '
 ```
 
-Output (verified): empty - all `interface` declarations in this repo correctly live under `src/types/TsInspect-types.ts`.
+Output (verified): empty - all `interface` declarations in this repo correctly live under `src/types/`.
 
 ### Example 5: Inspect a function's signature and JSDoc without opening the file
 
@@ -504,35 +504,35 @@ npm run scip:json -s 2>/dev/null \
 '
 ```
 
-Output (verified, 14 occurrences):
+Output (verified, 13 occurrences):
 
 ```
-src/types/TsInspect-types.ts:18 role=1
-src/types/TsInspect-types.ts:354 role=0
-src/types/TsInspect-types.ts:364 role=0
-src/types/TsInspect-types.ts:391 role=0
-src/types/TsInspect-types.ts:710 role=0
-src/parse-ts-inspect-arguments.ts:9 role=0
-src/parse-ts-inspect-arguments.ts:13 role=0
-src/parse-ts-inspect-arguments.ts:92 role=0
-src/ts-inspect.ts:13 role=0
-src/ts-inspect.ts:1013 role=0
-src/ts-inspect.ts:1025 role=0
-src/ts-inspect.ts:1027 role=0
-src/index.ts:7 role=0
+src/types/commands-types.ts:12 role=1
+src/types/commands-types.ts:27 role=0
+src/types/commands-types.ts:35 role=0
+src/types/result-types.ts:5 role=0
+src/types/result-types.ts:33 role=0
+src/types/result-types.ts:43 role=0
+src/handlers/build-envelopes.ts:6 role=0
+src/handlers/build-envelopes.ts:111 role=0
+src/handlers/build-envelopes.ts:115 role=0
+src/cli/parse-arguments.ts:7 role=0
+src/cli/parse-arguments.ts:65 role=0
+src/cli/parse-arguments.ts:65 role=0
+src/index.ts:6 role=0
 ```
 
-`role=1` is the definition at `src/types/TsInspect-types.ts:18`; the rest are references. This is the SCIP equivalent of an IDE "Find All References" - use it before any rename or signature change to understand the blast radius.
+`role=1` is the definition at `src/types/commands-types.ts:12`; the rest are references. This is the SCIP equivalent of an IDE "Find All References" - use it before any rename or signature change to understand the blast radius.
 
 ### Example 7: List all symbols in a file to understand its structure
 
-Before editing `src/types/TsInspect-types.ts`, list its symbols to confirm it exports only type definitions (a Code Rules requirement for `./src/types/**`):
+Before editing `src/types/query-types.ts`, list its symbols to confirm it exports only type definitions (a Code Rules requirement for `./src/types/**`):
 
 ```bash
 npm run scip:json -s 2>/dev/null \
 | jq -r '
    .documents[]
-   | select(.relative_path == "src/types/TsInspect-types.ts")
+   | select(.relative_path == "src/types/query-types.ts")
    | .symbols[]
    | "\(.symbol)\n  \(.documentation[0] | gsub("\n"; " "))"
 '
