@@ -1,33 +1,43 @@
-import type {
+import {
 	Node,
-	Symbol as TsMorphSymbol,
-	Type,
 } from "ts-morph";
 
 import type {
+	BuildLocationDefinitionsParams,
+	BuildLocationSignaturesParams,
+	BuildLocationSnapshotParams,
+	BuildLocationTypeDescriptionParams,
+	FindEnclosingDeclarationParams,
+	InspectLocationParams,
 	TsInspectAtResult,
 	TsInspectDeclarationInfo,
 	TsInspectEnclosingDeclaration,
 	TsInspectLocation,
+	TsInspectLocationSnapshot,
 	TsInspectPropertyDescription,
 	TsInspectSignatureDescription,
 	TsInspectTypeDescription,
-} from "@/types/tools/TsInspect/TsInspect-types";
+	TsInspectTypeText,
+} from "@types-internal/TsInspect-types.js";
 
 import {
 	inspectProperties,
-} from "./inspect-properties";
-
+} from "./inspect-properties.js";
 import {
 	inspectCallSignatures,
-} from "./inspect-signatures";
-
+} from "./inspect-signatures.js";
 import {
 	boundNodeText,
 	getDeclarationInfo,
 	getNodeLocation,
 	getRepoRelativePath,
-} from "./ts-inspect-helpers";
+} from "./ts-inspect-helpers.js";
+
+import type {
+	SourceFile,
+	Symbol as TsMorphSymbol,
+	Type,
+} from "ts-morph";
 
 /**
  * Get the semantic symbol of a node, if any.
@@ -38,7 +48,7 @@ import {
 function getNodeSymbol(
 	node: Node,
 ): TsMorphSymbol | undefined {
-	const symbol = node.getSymbol();
+	const symbol: TsMorphSymbol | undefined = node.getSymbol();
 
 	return symbol;
 }
@@ -53,36 +63,57 @@ function getNodeType(
 	node: Node,
 ): Type | undefined {
 	if (
-		"getType" in node
-		&& typeof node.getType === "function"
+		Node.isTyped(
+			node,
+		)
 	) {
 		const type: Type = node.getType();
 		return type;
 	}
 
-	return undefined;
+	const noType: undefined = undefined;
+	return noType;
+}
+
+/**
+ * Whether a node kind is an enclosing declaration target.
+ *
+ * @param {string} kind - The node's kind name.
+ * @returns {boolean} True when the kind is a function-like or class-like declaration.
+ */
+function isEnclosingDeclarationKind(
+	kind: string,
+): boolean {
+	const isEnclosing: boolean = (
+		kind === "FunctionDeclaration"
+		|| kind === "MethodDeclaration"
+		|| kind === "ClassDeclaration"
+		|| kind === "ArrowFunction"
+		|| kind === "FunctionExpression"
+	);
+
+	return isEnclosing;
 }
 
 /**
  * Find the nearest enclosing named declaration (function, method, or class).
  *
- * @param {Node} node - The node to walk upward from.
- * @param {string} rootDir - The repository root directory.
+ * @param {FindEnclosingDeclarationParams} params - The node to walk upward from and the repository root.
  * @returns {TsInspectEnclosingDeclaration | undefined} The enclosing declaration, or undefined.
  */
 function findEnclosingDeclaration(
-	node: Node,
-	rootDir: string,
+	params: FindEnclosingDeclarationParams,
 ): TsInspectEnclosingDeclaration | undefined {
-	const ancestor = node.getFirstAncestor(
+	const {
+		node,
+		rootDir,
+	}: FindEnclosingDeclarationParams = params;
+
+	const ancestor: Node | undefined = node.getFirstAncestor(
 		(ancestorNode: Node): boolean => {
 			const kind: string = ancestorNode.getKindName();
-			const isEnclosing: boolean = (
-				kind === "FunctionDeclaration"
-				|| kind === "MethodDeclaration"
-				|| kind === "ClassDeclaration"
-				|| kind === "ArrowFunction"
-				|| kind === "FunctionExpression"
+			const isEnclosing: boolean = isEnclosingDeclarationKind(
+				kind,
 			);
 
 			return isEnclosing;
@@ -92,13 +123,15 @@ function findEnclosingDeclaration(
 	if (
 		ancestor === undefined
 	) {
-		return undefined;
+		const noAncestor: undefined = undefined;
+		return noAncestor;
 	}
 
 	let name: string | undefined;
 	if (
-		"getName" in ancestor
-		&& typeof ancestor.getName === "function"
+		Node.isNamed(
+			ancestor,
+		) === true
 	) {
 		const ancestorName: string = ancestor.getName();
 		name = ancestorName;
@@ -110,12 +143,195 @@ function findEnclosingDeclaration(
 		kind: ancestor.getKindName(),
 		name,
 		location: getNodeLocation(
-			ancestor,
-			rootDir,
+			{
+				node: ancestor,
+				rootDir,
+			},
 		),
 	};
 
 	return enclosingDeclaration;
+}
+
+/**
+ * Build a bounded type-description snapshot for a node's resolved type.
+ *
+ * @param {BuildLocationTypeDescriptionParams} params - The resolved type and its context node.
+ * @returns {TsInspectTypeDescription} The bounded type description.
+ */
+function buildLocationTypeDescription(
+	params: BuildLocationTypeDescriptionParams,
+): TsInspectTypeDescription {
+	const {
+		type,
+		node,
+	}: BuildLocationTypeDescriptionParams = params;
+
+	const typeText: string = type.getText(
+		node,
+	);
+
+	const typeDescription: TsInspectTypeDescription = {
+		display: typeText,
+		resolved: typeText,
+		kind: "type",
+		union: type.isUnion(),
+		intersection: type.isIntersection(),
+		alias: undefined,
+		truncated: false,
+	};
+
+	return typeDescription;
+}
+
+/**
+ * Build the definitions list of a node's symbol.
+ *
+ * @param {BuildLocationDefinitionsParams} params - The symbol and the repository root.
+ * @returns {TsInspectDeclarationInfo[]} The declaration descriptions.
+ */
+function buildLocationDefinitions(
+	params: BuildLocationDefinitionsParams,
+): TsInspectDeclarationInfo[] {
+	const {
+		symbol,
+		rootDir,
+	}: BuildLocationDefinitionsParams = params;
+
+	const definitions: TsInspectDeclarationInfo[] = [];
+	const declarations: Node[] = symbol.getDeclarations();
+
+	for (
+		let index: number = 0;
+		index < declarations.length;
+		index++
+	) {
+		const declaration: Node = declarations[index];
+		const info: TsInspectDeclarationInfo = getDeclarationInfo(
+			{
+				declaration,
+				rootDir,
+			},
+		);
+		definitions.push(info);
+	}
+
+	return definitions;
+}
+
+/**
+ * Build the call-signature snapshot of a node's type, when function-like.
+ *
+ * @param {BuildLocationSignaturesParams} params - The type, its context node, and the repository root.
+ * @returns {TsInspectSignatureDescription[] | undefined} The call signatures, or undefined when none.
+ */
+function buildLocationCallSignatures(
+	params: BuildLocationSignaturesParams,
+): TsInspectSignatureDescription[] | undefined {
+	const {
+		type,
+		node,
+		rootDir,
+	}: BuildLocationSignaturesParams = params;
+
+	let callSignatures: TsInspectSignatureDescription[] | undefined;
+
+	if (
+		type.getCallSignatures().length > 0
+	) {
+		callSignatures = inspectCallSignatures(
+			{
+				type,
+				contextNode: node,
+				rootDir,
+			},
+		);
+	} else {
+		callSignatures = undefined;
+	}
+
+	return callSignatures;
+}
+
+/**
+ * Build the direct-properties snapshot of a node's type, when object-like.
+ *
+ * @param {BuildLocationSignaturesParams} params - The type, its context node, and the repository root.
+ * @returns {TsInspectPropertyDescription[] | undefined} The direct properties, or undefined when not object-like.
+ */
+function buildLocationProperties(
+	params: BuildLocationSignaturesParams,
+): TsInspectPropertyDescription[] | undefined {
+	const {
+		type,
+		node,
+		rootDir,
+	}: BuildLocationSignaturesParams = params;
+
+	let properties: TsInspectPropertyDescription[] | undefined;
+
+	if (
+		type.isObject() === true
+		&& type.isUnion() === false
+		&& type.isIntersection() === false
+	) {
+		properties = inspectProperties(
+			{
+				type,
+				contextNode: node,
+				rootDir,
+			},
+		);
+	} else {
+		properties = undefined;
+	}
+
+	return properties;
+}
+
+/**
+ * Build the type snapshot (description, call signatures, properties) of a node.
+ *
+ * @param {BuildLocationSnapshotParams} params - The node, its resolved type, and the repository root.
+ * @returns {TsInspectLocationSnapshot} The type snapshot with call signatures and properties.
+ */
+function buildLocationTypeSnapshot(
+	params: BuildLocationSnapshotParams,
+): TsInspectLocationSnapshot {
+	const {
+		node,
+		type,
+		rootDir,
+	}: BuildLocationSnapshotParams = params;
+
+	const typeDescription: TsInspectTypeDescription = buildLocationTypeDescription(
+		{
+			type,
+			node,
+		},
+	);
+	const callSignatures: TsInspectSignatureDescription[] | undefined = buildLocationCallSignatures(
+		{
+			type,
+			node,
+			rootDir,
+		},
+	);
+	const properties: TsInspectPropertyDescription[] | undefined = buildLocationProperties(
+		{
+			type,
+			node,
+			rootDir,
+		},
+	);
+
+	const snapshot: TsInspectLocationSnapshot = {
+		typeDescription,
+		callSignatures,
+		properties,
+	};
+
+	return snapshot;
 }
 
 /**
@@ -125,20 +341,25 @@ function findEnclosingDeclaration(
  * type, definitions, call signatures (when function-like), direct properties
  * (when object-like), and the enclosing declaration.
  *
- * @param {Node} node - The meaningful node at the location.
- * @param {string} rootDir - The repository root directory.
+ * @param {InspectLocationParams} params - The meaningful node and the repository root.
  * @returns {TsInspectAtResult} The bounded snapshot.
  */
 function inspectLocation(
-	node: Node,
-	rootDir: string,
+	params: InspectLocationParams,
 ): TsInspectAtResult {
-	const sourceFile = node.getSourceFile();
-	const nodeLocation: TsInspectLocation = getNodeLocation(
+	const {
 		node,
 		rootDir,
+	}: InspectLocationParams = params;
+
+	const sourceFile: SourceFile = node.getSourceFile();
+	const nodeLocation: TsInspectLocation = getNodeLocation(
+		{
+			node,
+			rootDir,
+		},
 	);
-	const nodeText = boundNodeText(
+	const nodeText: TsInspectTypeText = boundNodeText(
 		node.getText(),
 	);
 
@@ -155,84 +376,54 @@ function inspectLocation(
 		node,
 	);
 
-	let typeDescription: TsInspectTypeDescription | undefined;
-	if (
-		type !== undefined
-	) {
-		typeDescription = {
-			display: type.getText(
-				node,
-			),
-			resolved: type.getText(
-				node,
-			),
-			kind: "type",
-			union: type.isUnion(),
-			intersection: type.isIntersection(),
-			alias: undefined,
-			truncated: false,
-		};
-	} else {
-		typeDescription = undefined;
-	}
-
-	const definitions: TsInspectDeclarationInfo[] = [];
+	let definitions: TsInspectDeclarationInfo[];
 	if (
 		symbol !== undefined
 	) {
-		const declarations: Declaration[] = symbol.getDeclarations();
-
-		for (
-			let index: number = 0;
-			index < declarations.length;
-			index++
-		) {
-			const info: TsInspectDeclarationInfo = getDeclarationInfo(
-				declarations[index],
+		definitions = buildLocationDefinitions(
+			{
+				symbol,
 				rootDir,
-			);
-			definitions.push(info);
-		}
-	}
-
-	let callSignatures: TsInspectSignatureDescription[] | undefined;
-	if (
-		type !== undefined
-		&& type.getCallSignatures().length > 0
-	) {
-		callSignatures = inspectCallSignatures(
-			type,
-			node,
-			rootDir,
+			},
 		);
 	} else {
-		callSignatures = undefined;
+		definitions = [];
 	}
 
+	let typeDescription: TsInspectTypeDescription | undefined;
+	let callSignatures: TsInspectSignatureDescription[] | undefined;
 	let properties: TsInspectPropertyDescription[] | undefined;
 	if (
 		type !== undefined
-		&& type.isObject() === true
-		&& type.isUnion() === false
-		&& type.isIntersection() === false
 	) {
-		properties = inspectProperties(
-			type,
-			node,
-			rootDir,
+		const snapshot: TsInspectLocationSnapshot = buildLocationTypeSnapshot(
+			{
+				node,
+				type,
+				rootDir,
+			},
 		);
+		typeDescription = snapshot.typeDescription;
+		callSignatures = snapshot.callSignatures;
+		properties = snapshot.properties;
 	} else {
+		typeDescription = undefined;
+		callSignatures = undefined;
 		properties = undefined;
 	}
 
 	const enclosingDeclaration: TsInspectEnclosingDeclaration | undefined = findEnclosingDeclaration(
-		node,
-		rootDir,
+		{
+			node,
+			rootDir,
+		},
 	);
 
 	const filePath: string = getRepoRelativePath(
-		sourceFile.getFilePath(),
-		rootDir,
+		{
+			absolutePath: sourceFile.getFilePath(),
+			rootDir,
+		},
 	);
 
 	const result: TsInspectAtResult = {

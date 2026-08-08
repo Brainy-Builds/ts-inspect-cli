@@ -1,20 +1,19 @@
-import type {
-	Node,
-	Type,
-} from "ts-morph";
 
 import type {
+	BuildTypeDescriptionParams,
 	TsInspectTypeDescription,
-} from "@/types/tools/TsInspect/TsInspect-types";
+	TsInspectTypeText,
+} from "@types-internal/TsInspect-types.js";
 
 import {
 	TS_INSPECT_MAX_TYPE_TEXT_LENGTH,
-} from "@/config/tools/TsInspect/TsInspect-config";
+} from "@config/TsInspect-config.js";
 
 import {
 	describeTypeKind,
 	getTypeAliasName,
-} from "./ts-inspect-helpers";
+	renderTypeText,
+} from "./ts-inspect-helpers.js";
 
 /**
  * Build a semantic type description DTO from a resolved type.
@@ -22,17 +21,24 @@ import {
  * Exposes both the declared/display form and the resolved semantic form,
  * preserving named domain information (e.g. aliases) rather than erasing it.
  *
- * @param {Type} type - The resolved type.
- * @param {Node} contextNode - The node used as the type-rendering context.
+ * @param {BuildTypeDescriptionParams} params - The resolved type and its context node.
  * @returns {TsInspectTypeDescription} The bounded type description.
  */
 function buildTypeDescription(
-	type: Type,
-	contextNode: Node,
+	params: BuildTypeDescriptionParams,
 ): TsInspectTypeDescription {
-	const display: string = type.getText(
+	const {
+		type,
 		contextNode,
+	}: BuildTypeDescriptionParams = params;
+
+	const displayText: TsInspectTypeText = renderTypeText(
+		{
+			type,
+			contextNode,
+		},
 	);
+	const display: string = displayText.text;
 	const aliasName: string | undefined = getTypeAliasName(
 		type,
 	);

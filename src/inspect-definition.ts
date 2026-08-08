@@ -1,15 +1,15 @@
 import type {
-	Node,
-	Symbol as TsMorphSymbol,
-} from "ts-morph";
-
-import type {
+	InspectDefinitionsParams,
 	TsInspectDeclarationInfo,
-} from "@/types/tools/TsInspect/TsInspect-types";
+} from "@types-internal/TsInspect-types.js";
 
 import {
 	getDeclarationInfo,
-} from "./ts-inspect-helpers";
+} from "./ts-inspect-helpers.js";
+
+import type {
+	Node,
+} from "ts-morph";
 
 /**
  * Inspect the declarations of a symbol.
@@ -17,14 +17,17 @@ import {
  * Returns one declaration-info DTO per declaration; multiple declarations
  * (e.g. overloads, merged interfaces) are all preserved.
  *
- * @param {TsMorphSymbol} symbol - The symbol to inspect.
- * @param {string} rootDir - The repository root directory.
+ * @param {InspectDefinitionsParams} params - The symbol to inspect and the repository root.
  * @returns {TsInspectDeclarationInfo[]} The declaration descriptions.
  */
 function inspectDefinitions(
-	symbol: TsMorphSymbol,
-	rootDir: string,
+	params: InspectDefinitionsParams,
 ): TsInspectDeclarationInfo[] {
+	const {
+		symbol,
+		rootDir,
+	}: InspectDefinitionsParams = params;
+
 	const declarationInfos: TsInspectDeclarationInfo[] = [];
 	const declarations: Node[] = symbol.getDeclarations();
 
@@ -35,8 +38,10 @@ function inspectDefinitions(
 	) {
 		const declaration: Node = declarations[index];
 		const info: TsInspectDeclarationInfo = getDeclarationInfo(
-			declaration,
-			rootDir,
+			{
+				declaration,
+				rootDir,
+			},
 		);
 		declarationInfos.push(info);
 	}

@@ -1,15 +1,18 @@
 import type {
-	FunctionDeclaration,
-	Type,
-} from "ts-morph";
-
-import type {
+	GetPromisePayloadParams,
+	InspectReturnTypeParams,
+	TsInspectReturnInfo,
 	TsInspectTypeText,
-} from "@/types/tools/TsInspect/TsInspect-types";
+} from "@types-internal/TsInspect-types.js";
 
 import {
 	renderTypeText,
-} from "./ts-inspect-helpers";
+} from "./ts-inspect-helpers.js";
+
+import type {
+	Symbol,
+	Type,
+} from "ts-morph";
 
 /**
  * Whether a type is Promise-like, determined semantically via its symbol.
@@ -23,49 +26,60 @@ import {
 function isPromiseLike(
 	type: Type,
 ): boolean {
-	const symbol = type.getSymbol();
-
-	if (
-		symbol !== undefined
-		&& symbol.getName() === "Promise"
-	) {
-		return true;
-	}
-
-	const targetType = type.getTargetType();
-	const targetSymbol = targetType?.getSymbol();
-
-	const isPromise: boolean = (
-		targetSymbol !== undefined
-		&& targetSymbol.getName() === "Promise"
+	const symbol: Symbol | undefined = type.getSymbol();
+	const symbolIsPromise: boolean = (
+		symbol?.getName() === "Promise"
 	);
 
-	return isPromise;
+	if (
+		symbolIsPromise === true
+	) {
+		const isPromiseLikeResult: boolean = true;
+		return isPromiseLikeResult;
+	}
+
+	const targetType: Type | undefined = type.getTargetType();
+	const targetSymbol: Symbol | undefined = (
+		targetType !== undefined
+			? targetType.getSymbol()
+			: undefined
+	);
+	const targetSymbolIsPromise: boolean = (
+		targetSymbol?.getName() === "Promise"
+	);
+
+	return targetSymbolIsPromise;
 }
 
 /**
  * Get the Promise payload type of a Promise-like type, if any.
  *
- * @param {Type} type - The Promise-like type.
- * @param {FunctionDeclaration} functionDeclaration - The declaration used as context.
+ * @param {GetPromisePayloadParams} params - The Promise-like type and its rendering context.
  * @returns {TsInspectTypeText | undefined} The bounded payload type text, or undefined.
  */
 function getPromisePayload(
-	type: Type,
-	functionDeclaration: FunctionDeclaration,
+	params: GetPromisePayloadParams,
 ): TsInspectTypeText | undefined {
+	const {
+		type,
+		functionDeclaration,
+	}: GetPromisePayloadParams = params;
+
 	const typeArguments: Type[] = type.getTypeArguments();
 
 	if (
 		typeArguments.length === 0
 	) {
-		return undefined;
+		const noPayload: undefined = undefined;
+		return noPayload;
 	}
 
 	const payloadType: Type = typeArguments[0];
 	const payloadText: TsInspectTypeText = renderTypeText(
-		payloadType,
-		functionDeclaration,
+		{
+			type: payloadType,
+			contextNode: functionDeclaration,
+		},
 	);
 
 	return payloadText;
@@ -77,23 +91,22 @@ function getPromisePayload(
  * Reports the display type, the resolved type, whether the declaration is
  * async, whether the type is Promise-like, and the bounded payload type.
  *
- * @param {FunctionDeclaration} functionDeclaration - The function to inspect.
- * @returns {{ display: TsInspectTypeText; resolved: TsInspectTypeText; async: boolean; promise: boolean; promisePayload: TsInspectTypeText | undefined }}
- * The return-type inspection result.
+ * @param {InspectReturnTypeParams} params - The function declaration to inspect.
+ * @returns {TsInspectReturnInfo} The return-type inspection result.
  */
 function inspectReturnType(
-	functionDeclaration: FunctionDeclaration,
-): {
-	display: TsInspectTypeText;
-	resolved: TsInspectTypeText;
-	async: boolean;
-	promise: boolean;
-	promisePayload: TsInspectTypeText | undefined;
-} {
+	params: InspectReturnTypeParams,
+): TsInspectReturnInfo {
+	const {
+		functionDeclaration,
+	}: InspectReturnTypeParams = params;
+
 	const returnType: Type = functionDeclaration.getReturnType();
 	const display: TsInspectTypeText = renderTypeText(
-		returnType,
-		functionDeclaration,
+		{
+			type: returnType,
+			contextNode: functionDeclaration,
+		},
 	);
 	const isAsync: boolean = functionDeclaration.isAsync();
 	const isPromise: boolean = isPromiseLike(
@@ -105,20 +118,16 @@ function inspectReturnType(
 		isPromise === true
 	) {
 		promisePayload = getPromisePayload(
-			returnType,
-			functionDeclaration,
+			{
+				type: returnType,
+				functionDeclaration,
+			},
 		);
 	} else {
 		promisePayload = undefined;
 	}
 
-	const result: {
-		display: TsInspectTypeText;
-		resolved: TsInspectTypeText;
-		async: boolean;
-		promise: boolean;
-		promisePayload: TsInspectTypeText | undefined;
-	} = {
+	const result: TsInspectReturnInfo = {
 		display,
 		resolved: display,
 		async: isAsync,

@@ -16,9 +16,7 @@
 		"types": ["node"],
 		"paths": {
 			"@types-internal/*": ["./src/types/*"],
-			"@config/*": ["./src/config/*"],
-			"@rules/*": ["./src/rules/*"],
-			"@utils/*": ["./src/utils/*"]
+			"@config/*": ["./src/config/*"]
 		}
 	},
 	"include": ["src"],

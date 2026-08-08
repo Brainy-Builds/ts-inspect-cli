@@ -1,36 +1,51 @@
-import type {
+import {
 	Node,
-	ParameterDeclaration,
-	Signature,
-	Type,
 } from "ts-morph";
 
 import type {
+	BuildSignatureDescriptionParams,
+	BuildSignatureParameterParams,
+	InspectSignaturesParams,
+	TsInspectLocation,
 	TsInspectSignatureDescription,
 	TsInspectSignatureParameterDescription,
-} from "@/types/tools/TsInspect/TsInspect-types";
+	TsInspectTypeText,
+} from "@types-internal/TsInspect-types.js";
 
 import {
 	getNodeLocation,
 	renderTypeText,
-} from "./ts-inspect-helpers";
+} from "./ts-inspect-helpers.js";
+
+import type {
+	ParameterDeclaration,
+	Signature,
+	Symbol,
+	Type,
+	TypeParameter,
+} from "ts-morph";
 
 /**
  * Build a signature parameter description from a parameter declaration.
  *
- * @param {ParameterDeclaration} parameter - The parameter declaration.
- * @param {Node} contextNode - The node used as the type-rendering context.
+ * @param {BuildSignatureParameterParams} params - The parameter and its type-rendering context.
  * @returns {TsInspectSignatureParameterDescription} The parameter description.
  */
 function buildSignatureParameter(
-	parameter: ParameterDeclaration,
-	contextNode: Node,
+	params: BuildSignatureParameterParams,
 ): TsInspectSignatureParameterDescription {
+	const {
+		parameter,
+		contextNode,
+	}: BuildSignatureParameterParams = params;
+
 	const name: string = parameter.getName();
 	const parameterType: Type = parameter.getType();
-	const typeText = renderTypeText(
-		parameterType,
-		contextNode,
+	const typeText: TsInspectTypeText = renderTypeText(
+		{
+			type: parameterType,
+			contextNode,
+		},
 	);
 	const optional: boolean = parameter.isOptional();
 	const rest: boolean = parameter.isRestParameter();
@@ -46,47 +61,72 @@ function buildSignatureParameter(
 }
 
 /**
- * Build a signature description DTO from a semantic `Signature`.
- *
- * Parameters come from the signature's declaration because
- * `Signature.getParameters()` returns `Symbol[]`, not `ParameterDeclaration[]`.
+ * Build the type-parameter name list of a signature.
  *
  * @param {Signature} signature - The semantic signature.
- * @param {Node} contextNode - The node used as the type-rendering context.
- * @param {string} rootDir - The repository root directory.
- * @returns {TsInspectSignatureDescription} The signature description.
+ * @returns {string[]} The type-parameter names, in declaration order.
  */
-function buildSignatureDescription(
+function buildTypeParameterNames(
 	signature: Signature,
-	contextNode: Node,
-	rootDir: string,
-): TsInspectSignatureDescription {
-	const typeParameterSymbols = signature.getTypeParameters();
-	const typeParameters: string[] = [];
+): string[] {
+	const typeParameterSymbols: TypeParameter[] = signature.getTypeParameters();
+	const typeParameterNames: string[] = [];
 
 	for (
 		let index: number = 0;
 		index < typeParameterSymbols.length;
 		index++
 	) {
-		typeParameters.push(
-			typeParameterSymbols[index].getName(),
+		const typeParameter: TypeParameter = typeParameterSymbols[index];
+		const typeParameterSymbol: Symbol | undefined = typeParameter.getSymbol();
+		const typeParameterName: string = (
+			typeParameterSymbol !== undefined
+				? typeParameterSymbol.getName()
+				: `T${index}`
 		);
+		typeParameterNames.push(typeParameterName);
 	}
 
-	const returnType: Type = signature.getReturnType();
-	const returnTypeText = renderTypeText(
-		returnType,
+	return typeParameterNames;
+}
+
+/**
+ * Build a signature description DTO from a semantic `Signature`.
+ *
+ * Parameters come from the signature's declaration because
+ * `Signature.getParameters()` returns `Symbol[]`, not `ParameterDeclaration[]`.
+ *
+ * @param {BuildSignatureDescriptionParams} params - The signature, its context node, and the repository root.
+ * @returns {TsInspectSignatureDescription} The signature description.
+ */
+function buildSignatureDescription(
+	params: BuildSignatureDescriptionParams,
+): TsInspectSignatureDescription {
+	const {
+		signature,
 		contextNode,
+		rootDir,
+	}: BuildSignatureDescriptionParams = params;
+
+	const typeParameters: string[] = buildTypeParameterNames(
+		signature,
+	);
+
+	const returnType: Type = signature.getReturnType();
+	const returnTypeText: TsInspectTypeText = renderTypeText(
+		{
+			type: returnType,
+			contextNode,
+		},
 	);
 
 	const parameters: TsInspectSignatureParameterDescription[] = [];
-	const declaration = signature.getDeclaration();
+	const declaration: NonNullable<ReturnType<Signature["getDeclaration"]>> = signature.getDeclaration();
 
 	if (
-		declaration !== undefined
-		&& "getParameters" in declaration
-		&& typeof declaration.getParameters === "function"
+		Node.isFunctionLikeDeclaration(
+			declaration,
+		) === true
 	) {
 		const parameterDeclarations: ParameterDeclaration[] = declaration.getParameters();
 
@@ -97,24 +137,21 @@ function buildSignatureDescription(
 		) {
 			const parameter: ParameterDeclaration = parameterDeclarations[paramIndex];
 			const parameterDescription: TsInspectSignatureParameterDescription = buildSignatureParameter(
-				parameter,
-				contextNode,
+				{
+					parameter,
+					contextNode,
+				},
 			);
 			parameters.push(parameterDescription);
 		}
 	}
 
-	let location;
-	if (
-		declaration !== undefined
-	) {
-		location = getNodeLocation(
-			declaration,
+	const location: TsInspectLocation | undefined = getNodeLocation(
+		{
+			node: declaration,
 			rootDir,
-		);
-	} else {
-		location = undefined;
-	}
+		},
+	);
 
 	const signatureDescription: TsInspectSignatureDescription = {
 		typeParameters,
@@ -127,21 +164,64 @@ function buildSignatureDescription(
 }
 
 /**
+ * Inspect all signatures of a type, preserving overloads.
+ *
+ * Overloads are never collapsed into a single guessed signature:
+ * `getCallSignatures()` / `getConstructSignatures()` return every signature.
+ *
+ * @param {InspectSignaturesParams} params - The function-like type, its context node, and the repository root.
+ * @returns {TsInspectSignatureDescription[]} The signature descriptions.
+ */
+function inspectSignatures(
+	params: InspectSignaturesParams,
+): TsInspectSignatureDescription[] {
+	const {
+		type,
+		contextNode,
+		rootDir,
+	}: InspectSignaturesParams = params;
+
+	const signatureDescriptions: TsInspectSignatureDescription[] = [];
+
+	const signatures: Signature[] = [
+		...type.getCallSignatures(),
+		...type.getConstructSignatures(),
+	];
+
+	for (
+		let index: number = 0;
+		index < signatures.length;
+		index++
+	) {
+		const signature: Signature = signatures[index];
+		const description: TsInspectSignatureDescription = buildSignatureDescription(
+			{
+				signature,
+				contextNode,
+				rootDir,
+			},
+		);
+		signatureDescriptions.push(description);
+	}
+
+	return signatureDescriptions;
+}
+
+/**
  * Inspect all call signatures of a type.
  *
- * Overloads are preserved: `getCallSignatures()` returns every signature,
- * and they are never collapsed into a single guessed signature.
- *
- * @param {Type} type - The function-like type.
- * @param {Node} contextNode - The node used as the type-rendering context.
- * @param {string} rootDir - The repository root directory.
+ * @param {InspectSignaturesParams} params - The function-like type, its context node, and the repository root.
  * @returns {TsInspectSignatureDescription[]} The call signature descriptions.
  */
 function inspectCallSignatures(
-	type: Type,
-	contextNode: Node,
-	rootDir: string,
+	params: InspectSignaturesParams,
 ): TsInspectSignatureDescription[] {
+	const {
+		type,
+		contextNode,
+		rootDir,
+	}: InspectSignaturesParams = params;
+
 	const signatureDescriptions: TsInspectSignatureDescription[] = [];
 	const signatures: Signature[] = type.getCallSignatures();
 
@@ -152,9 +232,11 @@ function inspectCallSignatures(
 	) {
 		const signature: Signature = signatures[index];
 		const description: TsInspectSignatureDescription = buildSignatureDescription(
-			signature,
-			contextNode,
-			rootDir,
+			{
+				signature,
+				contextNode,
+				rootDir,
+			},
 		);
 		signatureDescriptions.push(description);
 	}
@@ -165,16 +247,18 @@ function inspectCallSignatures(
 /**
  * Inspect all construct signatures of a class-like type.
  *
- * @param {Type} type - The class-like type.
- * @param {Node} contextNode - The node used as the type-rendering context.
- * @param {string} rootDir - The repository root directory.
+ * @param {InspectSignaturesParams} params - The class-like type, its context node, and the repository root.
  * @returns {TsInspectSignatureDescription[]} The construct signature descriptions.
  */
 function inspectConstructSignatures(
-	type: Type,
-	contextNode: Node,
-	rootDir: string,
+	params: InspectSignaturesParams,
 ): TsInspectSignatureDescription[] {
+	const {
+		type,
+		contextNode,
+		rootDir,
+	}: InspectSignaturesParams = params;
+
 	const signatureDescriptions: TsInspectSignatureDescription[] = [];
 	const signatures: Signature[] = type.getConstructSignatures();
 
@@ -185,9 +269,11 @@ function inspectConstructSignatures(
 	) {
 		const signature: Signature = signatures[index];
 		const description: TsInspectSignatureDescription = buildSignatureDescription(
-			signature,
-			contextNode,
-			rootDir,
+			{
+				signature,
+				contextNode,
+				rootDir,
+			},
 		);
 		signatureDescriptions.push(description);
 	}
@@ -198,4 +284,5 @@ function inspectConstructSignatures(
 export {
 	inspectCallSignatures,
 	inspectConstructSignatures,
+	inspectSignatures,
 };

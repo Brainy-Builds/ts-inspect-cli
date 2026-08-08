@@ -1,10 +1,11 @@
-import {
-	TS_INSPECT_JSON_INDENTATION,
-} from "@/config/tools/TsInspect/TsInspect-config";
-
 import type {
 	TsInspectResult,
-} from "@/types/tools/TsInspect/TsInspect-types";
+} from "@types-internal/TsInspect-types.js";
+
+import {
+	TS_INSPECT_JSON_INDENTATION,
+} from "@config/TsInspect-config.js";
+
 
 /**
  * Serialize a ts-inspect result envelope to JSON and write it to stdout.

@@ -1,23 +1,31 @@
-import type {
+import {
 	Node,
-	Symbol as TsMorphSymbol,
-	Type,
 } from "ts-morph";
 
 import type {
+	BuildPropertyDescriptionParams,
+	BuildPropertyLocationParams,
+	InspectPropertiesParams,
+	InspectUnionMembersParams,
+	TsInspectLocation,
 	TsInspectPropertyDescription,
+	TsInspectTypeText,
 	TsInspectUnionMemberDescription,
-} from "@/types/tools/TsInspect/TsInspect-types";
+} from "@types-internal/TsInspect-types.js";
 
 import {
 	TS_INSPECT_MAX_PROPERTY_EXPANSION_DEPTH,
-} from "@/config/tools/TsInspect/TsInspect-config";
+} from "@config/TsInspect-config.js";
 
 import {
-	getDeclarationInfo,
 	getNodeLocation,
 	renderTypeText,
-} from "./ts-inspect-helpers";
+} from "./ts-inspect-helpers.js";
+
+import type {
+	Symbol as TsMorphSymbol,
+	Type,
+} from "ts-morph";
 
 /**
  * Whether a property symbol's declaration carries a `?` question token.
@@ -28,29 +36,32 @@ import {
 function isPropertyOptional(
 	propertySymbol: TsMorphSymbol,
 ): boolean {
-	const declarations = propertySymbol.getDeclarations();
+	const declarations: Node[] = propertySymbol.getDeclarations();
 
 	for (
 		let index: number = 0;
 		index < declarations.length;
 		index++
 	) {
-		const declaration = declarations[index];
+		const declaration: Node = declarations[index];
 
 		if (
-			"hasQuestionToken" in declaration
-			&& typeof declaration.hasQuestionToken === "function"
+			Node.isQuestionTokenable(
+				declaration,
+			) === true
 		) {
 			const hasQuestion: boolean = declaration.hasQuestionToken();
 			if (
 				hasQuestion === true
 			) {
-				return true;
+				const isOptionalResult: boolean = true;
+				return isOptionalResult;
 			}
 		}
 	}
 
-	return false;
+	const isOptionalResult: boolean = false;
+	return isOptionalResult;
 }
 
 /**
@@ -62,29 +73,32 @@ function isPropertyOptional(
 function isPropertyReadonly(
 	propertySymbol: TsMorphSymbol,
 ): boolean {
-	const declarations = propertySymbol.getDeclarations();
+	const declarations: Node[] = propertySymbol.getDeclarations();
 
 	for (
 		let index: number = 0;
 		index < declarations.length;
 		index++
 	) {
-		const declaration = declarations[index];
+		const declaration: Node = declarations[index];
 
 		if (
-			"isReadonly" in declaration
-			&& typeof declaration.isReadonly === "function"
+			Node.isReadonlyable(
+				declaration,
+			) === true
 		) {
 			const isReadonly: boolean = declaration.isReadonly();
 			if (
 				isReadonly === true
 			) {
-				return true;
+				const isReadonlyResult: boolean = true;
+				return isReadonlyResult;
 			}
 		}
 	}
 
-	return false;
+	const isReadonlyResult: boolean = false;
+	return isReadonlyResult;
 }
 
 /**
@@ -92,58 +106,87 @@ function isPropertyReadonly(
  *
  * Prefers the type of the first declaration node when the node exposes a
  * `getType` method (accurate for literal-typed members), falling back to the
- * symbol's declared type and finally the context node's type.
+ * symbol's declared type.
  *
  * @param {TsMorphSymbol} propertySymbol - The property symbol.
- * @param {Node} contextNode - The node used as the type-rendering context.
  * @returns {Type} The property's declared type.
  */
 function getPropertyType(
 	propertySymbol: TsMorphSymbol,
-	contextNode: Node,
 ): Type {
-	const declarations = propertySymbol.getDeclarations();
+	const declarations: Node[] = propertySymbol.getDeclarations();
 
 	if (
 		declarations.length > 0
-		&& "getType" in declarations[0]
-		&& typeof declarations[0].getType === "function"
+		&& Node.isTyped(
+			declarations[0],
+		)
 	) {
-		return declarations[0].getType();
+		const declarationType: Type = declarations[0].getType();
+		return declarationType;
 	}
 
 	const declaredType: Type = propertySymbol.getDeclaredType();
+	return declaredType;
+}
 
+/**
+ * Build the repository-relative location of a property symbol, if any.
+ *
+ * @param {BuildPropertyLocationParams} params - The property symbol and the repository root.
+ * @returns {TsInspectLocation | undefined} The property location, or undefined.
+ */
+function buildPropertyLocation(
+	params: BuildPropertyLocationParams,
+): TsInspectLocation | undefined {
+	const {
+		propertySymbol,
+		rootDir,
+	}: BuildPropertyLocationParams = params;
+
+	const declarations: Node[] = propertySymbol.getDeclarations();
+
+	let location: TsInspectLocation | undefined;
 	if (
-		declaredType !== undefined
+		declarations.length > 0
 	) {
-		return declaredType;
+		location = getNodeLocation(
+			{
+				node: declarations[0],
+				rootDir,
+			},
+		);
+	} else {
+		location = undefined;
 	}
 
-	return contextNode.getType();
+	return location;
 }
 
 /**
  * Build a property description DTO from a property symbol.
  *
- * @param {TsMorphSymbol} propertySymbol - The property symbol.
- * @param {Node} contextNode - The node used as the type-rendering context.
- * @param {string} rootDir - The repository root directory.
+ * @param {BuildPropertyDescriptionParams} params - The property symbol, its context node, and the repository root.
  * @returns {TsInspectPropertyDescription} The property description.
  */
 function buildPropertyDescription(
-	propertySymbol: TsMorphSymbol,
-	contextNode: Node,
-	rootDir: string,
+	params: BuildPropertyDescriptionParams,
 ): TsInspectPropertyDescription {
+	const {
+		propertySymbol,
+		contextNode,
+		rootDir,
+	}: BuildPropertyDescriptionParams = params;
+
 	const name: string = propertySymbol.getName();
 	const propertyType: Type = getPropertyType(
 		propertySymbol,
-		contextNode,
 	);
-	const typeText = renderTypeText(
-		propertyType,
-		contextNode,
+	const typeText: TsInspectTypeText = renderTypeText(
+		{
+			type: propertyType,
+			contextNode,
+		},
 	);
 	const optional: boolean = isPropertyOptional(
 		propertySymbol,
@@ -151,19 +194,12 @@ function buildPropertyDescription(
 	const isReadonly: boolean = isPropertyReadonly(
 		propertySymbol,
 	);
-
-	const declarations = propertySymbol.getDeclarations();
-	let location;
-	if (
-		declarations.length > 0
-	) {
-		location = getNodeLocation(
-			declarations[0],
+	const location: TsInspectLocation | undefined = buildPropertyLocation(
+		{
+			propertySymbol,
 			rootDir,
-		);
-	} else {
-		location = undefined;
-	}
+		},
+	);
 
 	const propertyDescription: TsInspectPropertyDescription = {
 		name,
@@ -180,16 +216,18 @@ function buildPropertyDescription(
  * Inspect the direct properties of an object-like type, up to the configured
  * expansion depth. Does not recursively expand nested properties.
  *
- * @param {Type} type - The object-like type to inspect.
- * @param {Node} contextNode - The node used as the type-rendering context.
- * @param {string} rootDir - The repository root directory.
+ * @param {InspectPropertiesParams} params - The object-like type, its context node, and the repository root.
  * @returns {TsInspectPropertyDescription[]} The type's direct properties.
  */
 function inspectProperties(
-	type: Type,
-	contextNode: Node,
-	rootDir: string,
+	params: InspectPropertiesParams,
 ): TsInspectPropertyDescription[] {
+	const {
+		type,
+		contextNode,
+		rootDir,
+	}: InspectPropertiesParams = params;
+
 	const properties: TsInspectPropertyDescription[] = [];
 
 	if (
@@ -207,9 +245,11 @@ function inspectProperties(
 	) {
 		const propertySymbol: TsMorphSymbol = propertySymbols[index];
 		const propertyDescription: TsInspectPropertyDescription = buildPropertyDescription(
-			propertySymbol,
-			contextNode,
-			rootDir,
+			{
+				propertySymbol,
+				contextNode,
+				rootDir,
+			},
 		);
 		properties.push(propertyDescription);
 	}
@@ -221,16 +261,18 @@ function inspectProperties(
  * Inspect a union type as distinct members, each with its own properties.
  * Never flattens a union into a misleading combined object contract.
  *
- * @param {Type} type - The union type to inspect.
- * @param {Node} contextNode - The node used as the type-rendering context.
- * @param {string} rootDir - The repository root directory.
+ * @param {InspectUnionMembersParams} params - The union type, its context node, and the repository root.
  * @returns {TsInspectUnionMemberDescription[]} The union member descriptions.
  */
 function inspectUnionMembers(
-	type: Type,
-	contextNode: Node,
-	rootDir: string,
+	params: InspectUnionMembersParams,
 ): TsInspectUnionMemberDescription[] {
+	const {
+		type,
+		contextNode,
+		rootDir,
+	}: InspectUnionMembersParams = params;
+
 	const members: TsInspectUnionMemberDescription[] = [];
 	const unionTypes: Type[] = type.getUnionTypes();
 
@@ -240,17 +282,22 @@ function inspectUnionMembers(
 		index++
 	) {
 		const memberType: Type = unionTypes[index];
-		const display: string = memberType.getText(
-			contextNode,
+		const memberDisplay: TsInspectTypeText = renderTypeText(
+			{
+				type: memberType,
+				contextNode,
+			},
 		);
 		const properties: TsInspectPropertyDescription[] = inspectProperties(
-			memberType,
-			contextNode,
-			rootDir,
+			{
+				type: memberType,
+				contextNode,
+				rootDir,
+			},
 		);
 
 		const memberDescription: TsInspectUnionMemberDescription = {
-			display,
+			display: memberDisplay.text,
 			properties,
 		};
 

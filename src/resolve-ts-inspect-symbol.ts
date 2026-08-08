@@ -1,22 +1,31 @@
 import type {
-	Node,
-	Project,
-	SourceFile,
-} from "ts-morph";
-
-import type {
+	BuildCandidatesParams,
+	CollectMatchingDeclarationsParams,
+	ResolveTsInspectSymbolParams,
+	TsInspectDeclarationInfo,
 	TsInspectSymbolCandidate,
 	TsInspectSymbolResolution,
-} from "@/types/tools/TsInspect/TsInspect-types";
+} from "@types-internal/TsInspect-types.js";
 
 import {
 	TS_INSPECT_MAX_AMBIGUITY_CANDIDATES,
-} from "@/config/tools/TsInspect/TsInspect-config";
+} from "@config/TsInspect-config.js";
 
 import {
 	getDeclarationInfo,
 	getRepoRelativeSourcePath,
-} from "./ts-inspect-helpers";
+} from "./ts-inspect-helpers.js";
+
+import type {
+	ClassDeclaration,
+	EnumDeclaration,
+	FunctionDeclaration,
+	InterfaceDeclaration,
+	Node,
+	SourceFile,
+	TypeAliasDeclaration,
+	VariableDeclaration,
+} from "ts-morph";
 
 /**
  * Collect every declaration node in a source file whose name matches.
@@ -24,17 +33,20 @@ import {
  * Covers functions, classes, interfaces, type aliases, variables, enums,
  * and exported declarations regardless of how they were declared.
  *
- * @param {SourceFile} sourceFile - The source file to search.
- * @param {string} name - The bare symbol name to match.
+ * @param {CollectMatchingDeclarationsParams} params - The source file to search and the name to match.
  * @returns {Node[]} All matching declarations in the file.
  */
 function collectMatchingDeclarations(
-	sourceFile: SourceFile,
-	name: string,
+	params: CollectMatchingDeclarationsParams,
 ): Node[] {
+	const {
+		sourceFile,
+		name,
+	}: CollectMatchingDeclarationsParams = params;
+
 	const matches: Node[] = [];
 
-	const functionDecl = sourceFile.getFunction(
+	const functionDecl: FunctionDeclaration | undefined = sourceFile.getFunction(
 		name,
 	);
 	if (
@@ -43,7 +55,7 @@ function collectMatchingDeclarations(
 		matches.push(functionDecl);
 	}
 
-	const classDecl = sourceFile.getClass(
+	const classDecl: ClassDeclaration | undefined = sourceFile.getClass(
 		name,
 	);
 	if (
@@ -52,7 +64,7 @@ function collectMatchingDeclarations(
 		matches.push(classDecl);
 	}
 
-	const interfaceDecl = sourceFile.getInterface(
+	const interfaceDecl: InterfaceDeclaration | undefined = sourceFile.getInterface(
 		name,
 	);
 	if (
@@ -61,7 +73,7 @@ function collectMatchingDeclarations(
 		matches.push(interfaceDecl);
 	}
 
-	const typeAliasDecl = sourceFile.getTypeAlias(
+	const typeAliasDecl: TypeAliasDeclaration | undefined = sourceFile.getTypeAlias(
 		name,
 	);
 	if (
@@ -70,7 +82,7 @@ function collectMatchingDeclarations(
 		matches.push(typeAliasDecl);
 	}
 
-	const variableDecl = sourceFile.getVariableDeclaration(
+	const variableDecl: VariableDeclaration | undefined = sourceFile.getVariableDeclaration(
 		name,
 	);
 	if (
@@ -79,7 +91,7 @@ function collectMatchingDeclarations(
 		matches.push(variableDecl);
 	}
 
-	const enumDecl = sourceFile.getEnum(
+	const enumDecl: EnumDeclaration | undefined = sourceFile.getEnum(
 		name,
 	);
 	if (
@@ -94,16 +106,18 @@ function collectMatchingDeclarations(
 /**
  * Build a bounded list of candidate declarations for an ambiguity error.
  *
- * @param {Node[]} declarations - The ambiguous declaration nodes.
- * @param {string} name - The queried symbol name.
- * @param {string} rootDir - The repository root directory.
+ * @param {BuildCandidatesParams} params - The ambiguous declaration nodes, the queried name, and the repository root.
  * @returns {TsInspectSymbolCandidate[]} The bounded candidate list.
  */
 function buildCandidates(
-	declarations: Node[],
-	name: string,
-	rootDir: string,
+	params: BuildCandidatesParams,
 ): TsInspectSymbolCandidate[] {
+	const {
+		declarations,
+		name,
+		rootDir,
+	}: BuildCandidatesParams = params;
+
 	const candidates: TsInspectSymbolCandidate[] = [];
 
 	const maxCount: number = Math.min(
@@ -117,9 +131,11 @@ function buildCandidates(
 		index++
 	) {
 		const declaration: Node = declarations[index];
-		const info = getDeclarationInfo(
-			declaration,
-			rootDir,
+		const info: TsInspectDeclarationInfo = getDeclarationInfo(
+			{
+				declaration,
+				rootDir,
+			},
 		);
 
 		const candidate: TsInspectSymbolCandidate = {
@@ -151,32 +167,30 @@ function isProjectDeclaration(
 	if (
 		inNodeModules === true
 	) {
-		return false;
+		const isNotProjectDeclaration: boolean = false;
+		return isNotProjectDeclaration;
 	}
 
-	return true;
+	const isProjectDeclarationResult: boolean = true;
+	return isProjectDeclarationResult;
 }
 
 /**
- * Resolve a bare symbol name across all project source files.
+ * Collect every project declaration matching a name across all source files.
  *
- * Deterministic resolution strategy: gather every matching project
- * declaration, then return a single result only when exactly one exists.
- * Multiple matches produce an explicit ambiguity result with candidates;
- * zero matches produce an empty result. Never "first match wins".
- *
- * @param {Project} project - The loaded ts-morph project.
- * @param {string} name - The bare symbol name to resolve.
- * @param {string} rootDir - The repository root directory.
- * @returns {TsInspectSymbolResolution} Single, empty, or ambiguous resolution.
+ * @param {ResolveTsInspectSymbolParams} params - The project, the bare name, and the repository root.
+ * @returns {Node[]} All project declarations matching the name.
  */
-function resolveTsInspectSymbol(
-	project: Project,
-	name: string,
-	rootDir: string,
-): TsInspectSymbolResolution {
-	const allDeclarations: Node[] = [];
+function collectProjectDeclarations(
+	params: ResolveTsInspectSymbolParams,
+): Node[] {
+	const {
+		project,
+		name,
+		rootDir,
+	}: ResolveTsInspectSymbolParams = params;
 
+	const allDeclarations: Node[] = [];
 	const sourceFiles: SourceFile[] = project.getSourceFiles();
 
 	for (
@@ -186,8 +200,10 @@ function resolveTsInspectSymbol(
 	) {
 		const sourceFile: SourceFile = sourceFiles[fileIndex];
 		const filePath: string = getRepoRelativeSourcePath(
-			sourceFile,
-			rootDir,
+			{
+				sourceFile,
+				rootDir,
+			},
 		);
 
 		const isInNodeModules: boolean = filePath.includes("node_modules");
@@ -199,8 +215,10 @@ function resolveTsInspectSymbol(
 		}
 
 		const matches: Node[] = collectMatchingDeclarations(
-			sourceFile,
-			name,
+			{
+				sourceFile,
+				name,
+			},
 		);
 
 		for (
@@ -219,6 +237,32 @@ function resolveTsInspectSymbol(
 			}
 		}
 	}
+
+	return allDeclarations;
+}
+
+/**
+ * Resolve a bare symbol name across all project source files.
+ *
+ * Deterministic resolution strategy: gather every matching project
+ * declaration, then return a single result only when exactly one exists.
+ * Multiple matches produce an explicit ambiguity result with candidates;
+ * zero matches produce an empty result. Never "first match wins".
+ *
+ * @param {ResolveTsInspectSymbolParams} params - The project, the bare name, and the repository root.
+ * @returns {TsInspectSymbolResolution} Single, empty, or ambiguous resolution.
+ */
+function resolveTsInspectSymbol(
+	params: ResolveTsInspectSymbolParams,
+): TsInspectSymbolResolution {
+	const {
+		name,
+		rootDir,
+	}: ResolveTsInspectSymbolParams = params;
+
+	const allDeclarations: Node[] = collectProjectDeclarations(
+		params,
+	);
 
 	if (
 		allDeclarations.length === 0
@@ -242,9 +286,11 @@ function resolveTsInspectSymbol(
 	}
 
 	const candidates: TsInspectSymbolCandidate[] = buildCandidates(
-		allDeclarations,
-		name,
-		rootDir,
+		{
+			declarations: allDeclarations,
+			name,
+			rootDir,
+		},
 	);
 
 	const ambiguousResolution: TsInspectSymbolResolution = {

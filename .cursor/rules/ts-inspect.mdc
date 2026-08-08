@@ -10,23 +10,29 @@ When an agent needs compiler-derived TypeScript information, prefer the local re
 ## How to run
 
 ```bash
-npm run ts-inspect -- <command> <symbol|location|file>
+ts-inspect <command> <symbol|location|file>
+```
+
+If the bin is not on `PATH`, use:
+
+```bash
+npx ts-inspect <command> <symbol|location|file>
 ```
 
 The CLI outputs compact deterministic JSON to stdout. It never modifies source files.
 
 ## Command cheat-sheet
 
-- Function parameters: `npm run ts-inspect -- params getButtonStyle`
-- Resolved return type: `npm run ts-inspect -- return notifyIndexNowPaths`
-- Object/interface properties: `npm run ts-inspect -- properties GetButtonStyleParams`
-- Type of a symbol: `npm run ts-inspect -- type getButtonStyle`
-- Type at a location: `npm run ts-inspect -- type src/transform/slug/generate-slug.ts:4:17`
-- Signatures (overloads preserved): `npm run ts-inspect -- signature getButtonStyle`
-- Declarations: `npm run ts-inspect -- definition generateSlug`
-- Precise snapshot at a location: `npm run ts-inspect -- at src/hooks/notifyIndexNow.ts:10:15`
-- Module imports: `npm run ts-inspect -- imports src/hooks/notifyIndexNow.ts`
-- Module exports: `npm run ts-inspect -- exports src/transform/slug/generate-slug.ts`
+- Function parameters: `ts-inspect params getButtonStyle`
+- Resolved return type: `ts-inspect return notifyIndexNowPaths`
+- Object/interface properties: `ts-inspect properties GetButtonStyleParams`
+- Type of a symbol: `ts-inspect type getButtonStyle`
+- Type at a location: `ts-inspect type src/transform/slug/generate-slug.ts:4:17`
+- Signatures (overloads preserved): `ts-inspect signature getButtonStyle`
+- Declarations: `ts-inspect definition generateSlug`
+- Precise snapshot at a location: `ts-inspect at src/hooks/notifyIndexNow.ts:10:15`
+- Module imports: `ts-inspect imports src/hooks/notifyIndexNow.ts`
+- Module exports: `ts-inspect exports src/transform/slug/generate-slug.ts`
 
 ## Usage hierarchy
 
@@ -52,9 +58,6 @@ Need an AST structural pattern?
 Need plain text/string search?
 	-> ripgrep
 
-Need dead-code analysis?
-	-> Knip
-
 Need compiler validation?
 	-> tsc --noEmit
 
@@ -64,10 +67,10 @@ Need lint/style enforcement?
 
 ## Prefer location queries
 
-Bare-name lookup is a convenience; this codebase contains many repeated names (`Params`, `Config`, `State`, `handleSubmit`, `Provider`, `User`, `Item`). When the agent already knows the file location, prefer:
+Bare-name lookup is a convenience; large codebases contain many repeated names (`Params`, `Config`, `State`, `handleSubmit`, `Provider`, `User`, `Item`). When the agent already knows the file location, prefer:
 
 ```bash
-npm run ts-inspect -- at src/path/to/file.ts:LINE:COLUMN
+ts-inspect at src/path/to/file.ts:LINE:COLUMN
 ```
 
 Ambiguous bare-name lookups return an `AMBIGUOUS_SYMBOL` error with candidate declarations - never a silent first match.

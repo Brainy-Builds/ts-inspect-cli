@@ -1,121 +1,150 @@
-import type {
-	FunctionDeclaration,
-	Node,
-	SourceFile,
-	Symbol as TsMorphSymbol,
-	Type,
-} from "ts-morph";
+#!/usr/bin/env node
+
+import {
+	realpathSync,
+} from "node:fs";
+import {
+	pathToFileURL,
+} from "node:url";
 
 import {
 	TsInspectCommandError,
-} from "@/types/tools/TsInspect/TsInspect-types";
-
+} from "@types-internal/TsInspect-types.js";
 import type {
+	BuildFailureEnvelopeParams,
+	BuildFailureResultParams,
+	BuildFallbackParsedArgumentsParams,
+	BuildIntersectionMembersParams,
+	BuildQueryParams,
+	BuildSuccessEnvelopeParams,
+	DispatchCommandParams,
+	ResolveSingleSymbolParams,
+	RunLocationCommandParams,
+	RunSymbolCommandParams,
 	TsInspectAtResult,
+	TsInspectCommand,
 	TsInspectCommandResult,
 	TsInspectDefinitionResult,
 	TsInspectErrorCode,
+	TsInspectExportsInfo,
 	TsInspectExportsResult,
+	TsInspectImportDescription,
 	TsInspectImportsResult,
-	TsInspectLocation,
+	TsInspectParameterDescription,
 	TsInspectParamsResult,
 	TsInspectParsedArguments,
 	TsInspectProjectContext,
 	TsInspectPropertiesResult,
+	TsInspectPropertyDescription,
 	TsInspectQuery,
 	TsInspectResult,
+	TsInspectReturnInfo,
 	TsInspectReturnResult,
+	TsInspectSignatureDescription,
 	TsInspectSignatureResult,
-	TsInspectSymbolCandidate,
+	TsInspectSymbolResolution,
+	TsInspectTypeDescription,
 	TsInspectTypeResult,
 	TsInspectTypeText,
-} from "@/types/tools/TsInspect/TsInspect-types";
+	TsInspectUnionMemberDescription,
+	ResolvedFileSource,
+	ResolvedLocation,
+} from "@types-internal/TsInspect-types.js";
 
 import {
 	TS_INSPECT_EXIT_CODE_FAILURE,
 	TS_INSPECT_EXIT_CODE_SUCCESS,
-} from "@/config/tools/TsInspect/TsInspect-config";
+} from "@config/TsInspect-config.js";
 
 import {
 	createTsInspectProject,
-} from "./create-ts-inspect-project";
-
-import {
-	parseTsInspectArguments,
-} from "./parse-ts-inspect-arguments";
-
-import {
-	buildTypeDescription,
-} from "./inspect-type";
-
-import {
-	inspectCallSignatures,
-	inspectConstructSignatures,
-} from "./inspect-signatures";
-
+} from "./create-ts-inspect-project.js";
 import {
 	inspectDefinitions,
-} from "./inspect-definition";
-
+} from "./inspect-definition.js";
 import {
 	inspectExports,
-} from "./inspect-exports";
-
-import {
-	inspectFunctionParameters,
-} from "./inspect-parameters";
-
+} from "./inspect-exports.js";
 import {
 	inspectImports,
-} from "./inspect-imports";
-
+} from "./inspect-imports.js";
 import {
 	inspectLocation,
-} from "./inspect-location";
-
+} from "./inspect-location.js";
+import {
+	inspectFunctionParameters,
+} from "./inspect-parameters.js";
 import {
 	inspectProperties,
 	inspectUnionMembers,
-} from "./inspect-properties";
-
+} from "./inspect-properties.js";
 import {
 	inspectReturnType,
-} from "./inspect-return-type";
-
+} from "./inspect-return-type.js";
+import {
+	inspectCallSignatures,
+	inspectConstructSignatures,
+} from "./inspect-signatures.js";
+import {
+	buildTypeDescription,
+} from "./inspect-type.js";
+import {
+	parseTsInspectArguments,
+} from "./parse-ts-inspect-arguments.js";
 import {
 	resolveFileSource,
 	resolveLocation,
-} from "./resolve-ts-inspect-location";
-
+} from "./resolve-ts-inspect-location.js";
 import {
 	resolveTsInspectSymbol,
-} from "./resolve-ts-inspect-symbol";
-
+} from "./resolve-ts-inspect-symbol.js";
+import {
+	serializeTsInspectResult,
+} from "./serialize-ts-inspect-result.js";
 import {
 	boundNodeText,
 	boundTypeText,
 	getNodeLocation,
 	getRepoRelativePath,
-} from "./ts-inspect-helpers";
+} from "./ts-inspect-helpers.js";
 
-import {
-	serializeTsInspectResult,
-} from "./serialize-ts-inspect-result";
+import type {
+	FunctionDeclaration,
+	Node,
+	Symbol as TsMorphSymbol,
+	Type,
+} from "ts-morph";
+
+/** Index of the first user-supplied token in a raw Node argv array. */
+const PROCESS_ARGV_TOKEN_OFFSET: number = 2;
 
 /**
  * Convert the raw command argument into a typed query DTO.
  *
  * A bare name maps to `symbol`; a `file:line:column` string maps to
  * `location`; a plain file path maps to `file`.
+ *
+ * @param {BuildQueryParams} params - The validated command and its argument.
+ * @returns {TsInspectQuery} The typed query DTO.
  */
 function buildQuery(
-	command: string,
-	argument: string,
+	params: BuildQueryParams,
 ): TsInspectQuery {
+	const {
+		command,
+		argument,
+	}: BuildQueryParams = params;
+
 	const hasColons: boolean = argument.includes(":");
 	const isFileCommand: boolean = (
 		command === "imports"
 		|| command === "exports"
+	);
+	const isTypeScriptFile: boolean = (
+		argument.endsWith(".ts")
+		|| argument.endsWith(".tsx")
+		|| argument.endsWith(".mts")
+		|| argument.endsWith(".cts")
 	);
 
 	let query: TsInspectQuery;
@@ -137,10 +166,7 @@ function buildQuery(
 			file: undefined,
 		};
 	} else if (
-		argument.endsWith(".ts")
-		|| argument.endsWith(".tsx")
-		|| argument.endsWith(".mts")
-		|| argument.endsWith(".cts")
+		isTypeScriptFile === true
 	) {
 		query = {
 			symbol: undefined,
@@ -164,28 +190,34 @@ function buildQuery(
  * Throws a `TsInspectCommandError` when the symbol is missing or ambiguous.
  * On success returns the single declaration.
  *
- * @param {TsInspectProjectContext} projectContext - The loaded project.
- * @param {string} name - The bare symbol name.
- * @param {string} command - The invoking command (used in messages).
+ * @param {ResolveSingleSymbolParams} params - The loaded project context and the bare symbol name.
  * @returns {Node} The single matching declaration.
  * @throws {TsInspectCommandError} When zero or multiple matches exist.
  */
 function resolveSingleSymbol(
-	projectContext: TsInspectProjectContext,
-	name: string,
-	command: string,
+	params: ResolveSingleSymbolParams,
 ): Node {
-	const { project, rootDir }: TsInspectProjectContext = projectContext;
-	const resolution = resolveTsInspectSymbol(
-		project,
+	const {
+		projectContext,
 		name,
+	}: ResolveSingleSymbolParams = params;
+
+	const {
+		project,
 		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const resolution: TsInspectSymbolResolution = resolveTsInspectSymbol(
+		{
+			project,
+			name,
+			rootDir,
+		},
 	);
 
 	if (
 		resolution.status === "empty"
 	) {
-		const missingError = new TsInspectCommandError({
+		const missingError: TsInspectCommandError = new TsInspectCommandError({
 			code: "SYMBOL_NOT_FOUND",
 			message: `No project symbol named ${name} was found.`,
 		});
@@ -195,7 +227,7 @@ function resolveSingleSymbol(
 	if (
 		resolution.status === "ambiguous"
 	) {
-		const ambiguousError = new TsInspectCommandError({
+		const ambiguousError: TsInspectCommandError = new TsInspectCommandError({
 			code: "AMBIGUOUS_SYMBOL",
 			message: `Multiple declarations named ${name} were found. Use "at FILE:LINE:COLUMN" for a precise lookup.`,
 			candidates: resolution.candidates,
@@ -234,7 +266,7 @@ function getSymbolOfDeclaration(
 		return typeSymbol;
 	}
 
-	const missingSymbolError = new TsInspectCommandError({
+	const missingSymbolError: TsInspectCommandError = new TsInspectCommandError({
 		code: "DECLARATION_NOT_FOUND",
 		message: `No symbol could be resolved for declaration ${declaration.getKindName()}.`,
 	});
@@ -255,24 +287,53 @@ function getTypeOfDeclaration(
 }
 
 /**
+ * Whether a declaration is function-like for parameter inspection.
+ *
+ * @param {Node} declaration - The declaration node to test.
+ * @returns {boolean} True when the declaration exposes `getParameters`.
+ */
+function isFunctionLikeDeclaration(
+	declaration: Node,
+): boolean {
+	const isFunctionLike: boolean = (
+		"getParameters" in declaration
+		&& typeof declaration.getParameters === "function"
+	);
+
+	return isFunctionLike;
+}
+
+/**
  * Run the `params` command.
+ *
+ * @param {RunSymbolCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The params result.
+ * @throws {TsInspectCommandError} When the symbol is not function-like.
  */
 function runParamsCommand(
-	argument: string,
-	projectContext: TsInspectProjectContext,
+	params: RunSymbolCommandParams,
 ): TsInspectCommandResult {
-	const { rootDir }: TsInspectProjectContext = projectContext;
-	const declaration: Node = resolveSingleSymbol(
-		projectContext,
+	const {
 		argument,
-		"params",
+		projectContext,
+	}: RunSymbolCommandParams = params;
+
+	const {
+		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const declaration: Node = resolveSingleSymbol(
+		{
+			projectContext,
+			name: argument,
+		},
 	);
 
 	if (
-		declaration.getKindName() !== "FunctionDeclaration"
-		&& !("getParameters" in declaration)
+		isFunctionLikeDeclaration(
+			declaration,
+		) === false
 	) {
-		const unsupportedError = new TsInspectCommandError({
+		const unsupportedError: TsInspectCommandError = new TsInspectCommandError({
 			code: "UNSUPPORTED_DECLARATION",
 			message: `The symbol ${argument} is not a function-like declaration.`,
 		});
@@ -280,17 +341,21 @@ function runParamsCommand(
 	}
 
 	const functionDeclaration: FunctionDeclaration = declaration as FunctionDeclaration;
-	const parameters = inspectFunctionParameters(
-		functionDeclaration,
-		rootDir,
+	const parameters: TsInspectParameterDescription[] = inspectFunctionParameters(
+		{
+			functionDeclaration,
+			rootDir,
+		},
 	);
 
 	const result: TsInspectParamsResult = {
 		symbol: argument,
 		kind: declaration.getKindName(),
 		location: getNodeLocation(
-			declaration,
-			rootDir,
+			{
+				node: declaration,
+				rootDir,
+			},
 		),
 		parameters,
 	};
@@ -299,24 +364,53 @@ function runParamsCommand(
 }
 
 /**
+ * Whether a declaration is function-like for return-type inspection.
+ *
+ * @param {Node} declaration - The declaration node to test.
+ * @returns {boolean} True when the declaration exposes `getReturnType`.
+ */
+function isReturnTypeLikeDeclaration(
+	declaration: Node,
+): boolean {
+	const isReturnTypeLike: boolean = (
+		"getReturnType" in declaration
+		&& typeof declaration.getReturnType === "function"
+	);
+
+	return isReturnTypeLike;
+}
+
+/**
  * Run the `return` command.
+ *
+ * @param {RunSymbolCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The return result.
+ * @throws {TsInspectCommandError} When the symbol is not function-like.
  */
 function runReturnCommand(
-	argument: string,
-	projectContext: TsInspectProjectContext,
+	params: RunSymbolCommandParams,
 ): TsInspectCommandResult {
-	const { rootDir }: TsInspectProjectContext = projectContext;
-	const declaration: Node = resolveSingleSymbol(
-		projectContext,
+	const {
 		argument,
-		"return",
+		projectContext,
+	}: RunSymbolCommandParams = params;
+
+	const {
+		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const declaration: Node = resolveSingleSymbol(
+		{
+			projectContext,
+			name: argument,
+		},
 	);
 
 	if (
-		declaration.getKindName() !== "FunctionDeclaration"
-		&& !("getReturnType" in declaration)
+		isReturnTypeLikeDeclaration(
+			declaration,
+		) === false
 	) {
-		const unsupportedError = new TsInspectCommandError({
+		const unsupportedError: TsInspectCommandError = new TsInspectCommandError({
 			code: "UNSUPPORTED_DECLARATION",
 			message: `The symbol ${argument} is not a function-like declaration.`,
 		});
@@ -324,16 +418,20 @@ function runReturnCommand(
 	}
 
 	const functionDeclaration: FunctionDeclaration = declaration as FunctionDeclaration;
-	const returnInfo = inspectReturnType(
-		functionDeclaration,
+	const returnInfo: TsInspectReturnInfo = inspectReturnType(
+		{
+			functionDeclaration,
+		},
 	);
 
 	const result: TsInspectReturnResult = {
 		symbol: argument,
 		kind: declaration.getKindName(),
 		location: getNodeLocation(
-			declaration,
-			rootDir,
+			{
+				node: declaration,
+				rootDir,
+			},
 		),
 		returnType: returnInfo.display,
 		async: returnInfo.async,
@@ -345,56 +443,21 @@ function runReturnCommand(
 }
 
 /**
- * Run the `properties` command.
+ * Build the intersection member texts of a type, when it is an intersection.
+ *
+ * @param {BuildIntersectionMembersParams} params - The type and the rendering context node.
+ * @returns {TsInspectTypeText[]} The intersection member texts.
  */
-function runPropertiesCommand(
-	argument: string,
-	projectContext: TsInspectProjectContext,
-): TsInspectCommandResult {
-	const { rootDir }: TsInspectProjectContext = projectContext;
-	const declaration: Node = resolveSingleSymbol(
-		projectContext,
-		argument,
-		"properties",
-	);
-	const symbol: TsMorphSymbol = getSymbolOfDeclaration(
-		declaration,
-	);
-	const type: Type = getTypeOfDeclaration(
-		declaration,
-	);
-
-	if (
-		type.isUnion() === true
-	) {
-		const unionMembers = inspectUnionMembers(
-			type,
-			declaration,
-			rootDir,
-		);
-
-		const result: TsInspectPropertiesResult = {
-			symbol: symbol.getName(),
-			kind: declaration.getKindName(),
-			resolvedType: buildTypeDescription(
-				type,
-				declaration,
-			),
-			properties: [],
-			unionMembers,
-			intersectionMembers: undefined,
-		};
-
-		return result;
-	}
-
-	const properties = inspectProperties(
+function buildIntersectionMembers(
+	params: BuildIntersectionMembersParams,
+): TsInspectTypeText[] {
+	const {
 		type,
 		declaration,
-		rootDir,
-	);
+	}: BuildIntersectionMembersParams = params;
 
 	const intersectionMembers: TsInspectTypeText[] = [];
+
 	if (
 		type.isIntersection() === true
 	) {
@@ -406,7 +469,7 @@ function runPropertiesCommand(
 			index++
 		) {
 			const memberType: Type = intersectionTypes[index];
-			const memberText = boundTypeText(
+			const memberText: TsInspectTypeText = boundTypeText(
 				memberType.getText(
 					declaration,
 				),
@@ -415,13 +478,86 @@ function runPropertiesCommand(
 		}
 	}
 
+	return intersectionMembers;
+}
+
+/**
+ * Run the `properties` command.
+ *
+ * @param {RunSymbolCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The properties result.
+ */
+function runPropertiesCommand(
+	params: RunSymbolCommandParams,
+): TsInspectCommandResult {
+	const {
+		argument,
+		projectContext,
+	}: RunSymbolCommandParams = params;
+
+	const {
+		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const declaration: Node = resolveSingleSymbol(
+		{
+			projectContext,
+			name: argument,
+		},
+	);
+	const symbol: TsMorphSymbol = getSymbolOfDeclaration(
+		declaration,
+	);
+	const type: Type = getTypeOfDeclaration(
+		declaration,
+	);
+	const resolvedType: TsInspectTypeDescription = buildTypeDescription(
+		{
+			type,
+			contextNode: declaration,
+		},
+	);
+
+	if (
+		type.isUnion() === true
+	) {
+		const unionMembers: TsInspectUnionMemberDescription[] = inspectUnionMembers(
+			{
+				type,
+				contextNode: declaration,
+				rootDir,
+			},
+		);
+
+		const unionResult: TsInspectPropertiesResult = {
+			symbol: symbol.getName(),
+			kind: declaration.getKindName(),
+			resolvedType,
+			properties: [],
+			unionMembers,
+			intersectionMembers: undefined,
+		};
+
+		return unionResult;
+	}
+
+	const properties: TsInspectPropertyDescription[] = inspectProperties(
+		{
+			type,
+			contextNode: declaration,
+			rootDir,
+		},
+	);
+	const intersectionMembers: TsInspectTypeText[] = buildIntersectionMembers(
+		{
+			type,
+			declaration,
+		},
+	);
+
 	const result: TsInspectPropertiesResult = {
 		symbol: symbol.getName(),
 		kind: declaration.getKindName(),
-		resolvedType: buildTypeDescription(
-			type,
-			declaration,
-		),
+		resolvedType,
 		properties,
 		unionMembers: undefined,
 		intersectionMembers: (
@@ -436,16 +572,26 @@ function runPropertiesCommand(
 
 /**
  * Run the `type` command in symbol mode.
+ *
+ * @param {RunSymbolCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The type result.
  */
 function runTypeSymbolMode(
-	argument: string,
-	projectContext: TsInspectProjectContext,
+	params: RunSymbolCommandParams,
 ): TsInspectCommandResult {
-	const { rootDir }: TsInspectProjectContext = projectContext;
-	const declaration: Node = resolveSingleSymbol(
-		projectContext,
+	const {
 		argument,
-		"type",
+		projectContext,
+	}: RunSymbolCommandParams = params;
+
+	const {
+		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const declaration: Node = resolveSingleSymbol(
+		{
+			projectContext,
+			name: argument,
+		},
 	);
 	const symbol: TsMorphSymbol = getSymbolOfDeclaration(
 		declaration,
@@ -461,12 +607,16 @@ function runTypeSymbolMode(
 			declaration.getText(),
 		),
 		location: getNodeLocation(
-			declaration,
-			rootDir,
+			{
+				node: declaration,
+				rootDir,
+			},
 		),
 		type: buildTypeDescription(
-			type,
-			declaration,
+			{
+				type,
+				contextNode: declaration,
+			},
 		),
 	};
 
@@ -474,38 +624,92 @@ function runTypeSymbolMode(
 }
 
 /**
+ * Get the resolved type of a location-mode node, if any.
+ *
+ * @param {Node} node - The node to inspect.
+ * @returns {Type | undefined} The node's resolved type, or undefined.
+ */
+function getNodeResolvedType(
+	node: Node,
+): Type | undefined {
+	if (
+		"getType" in node
+		&& typeof node.getType === "function"
+	) {
+		const type: Type = node.getType();
+		return type;
+	}
+
+	const noType: undefined = undefined;
+	return noType;
+}
+
+/**
  * Run the `type` command in location mode.
+ *
+ * @param {RunLocationCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The type result.
+ * @throws {TsInspectCommandError} When the location cannot be resolved.
  */
 function runTypeLocationMode(
-	argument: string,
-	projectContext: TsInspectProjectContext,
+	params: RunLocationCommandParams,
 ): TsInspectCommandResult {
-	const { project, rootDir }: TsInspectProjectContext = projectContext;
-	const resolved = resolveLocation(
-		project,
+	const {
 		argument,
+		projectContext,
+	}: RunLocationCommandParams = params;
+
+	const {
+		project,
 		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const resolved: ResolvedLocation | undefined = resolveLocation(
+		{
+			project,
+			argument,
+			rootDir,
+		},
 	);
 
 	if (
 		resolved === undefined
 	) {
-		const invalidLocationError = new TsInspectCommandError({
+		const invalidLocationError: TsInspectCommandError = new TsInspectCommandError({
 			code: "INVALID_LOCATION",
 			message: `The location ${argument} could not be resolved.`,
 		});
 		throw invalidLocationError;
 	}
 
-	const { node }: {
-		node: Node;
-	} = resolved;
+	const {
+		node,
+	}: ResolvedLocation = resolved;
 	const symbol: TsMorphSymbol | undefined = node.getSymbol();
-	const nodeType: Type | undefined = (
-		"getType" in node
-			? node.getType()
-			: undefined
+	const nodeType: Type | undefined = getNodeResolvedType(
+		node,
 	);
+
+	let typeDescription: TsInspectTypeDescription;
+	if (
+		nodeType !== undefined
+	) {
+		typeDescription = buildTypeDescription(
+			{
+				type: nodeType,
+				contextNode: node,
+			},
+		);
+	} else {
+		typeDescription = {
+			display: "unknown",
+			resolved: "unknown",
+			kind: "other",
+			union: false,
+			intersection: false,
+			alias: undefined,
+			truncated: false,
+		};
+	}
 
 	const result: TsInspectTypeResult = {
 		symbol: (
@@ -518,25 +722,12 @@ function runTypeLocationMode(
 			node.getText(),
 		),
 		location: getNodeLocation(
-			node,
-			rootDir,
+			{
+				node,
+				rootDir,
+			},
 		),
-		type: (
-			nodeType !== undefined
-				? buildTypeDescription(
-					nodeType,
-					node,
-				)
-				: {
-					display: "unknown",
-					resolved: "unknown",
-					kind: "other",
-					union: false,
-					intersection: false,
-					alias: undefined,
-					truncated: false,
-				}
-		),
+		type: typeDescription,
 	};
 
 	return result;
@@ -544,62 +735,88 @@ function runTypeLocationMode(
 
 /**
  * Run the `type` command.
+ *
+ * @param {RunSymbolCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The type result.
  */
 function runTypeCommand(
-	argument: string,
-	projectContext: TsInspectProjectContext,
+	params: RunSymbolCommandParams,
 ): TsInspectCommandResult {
+	const {
+		argument,
+		projectContext,
+	}: RunSymbolCommandParams = params;
+
 	const isLocationArgument: boolean = argument.includes(":");
 
 	if (
 		isLocationArgument === true
 	) {
 		const result: TsInspectCommandResult = runTypeLocationMode(
-			argument,
-			projectContext,
+			{
+				argument,
+				projectContext,
+			},
 		);
 		return result;
 	}
 
 	const result: TsInspectCommandResult = runTypeSymbolMode(
-		argument,
-		projectContext,
+		{
+			argument,
+			projectContext,
+		},
 	);
 	return result;
 }
 
 /**
  * Run the `signature` command in symbol mode.
+ *
+ * @param {RunSymbolCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The signature result.
+ * @throws {TsInspectCommandError} When no signatures exist.
  */
 function runSignatureSymbolMode(
-	argument: string,
-	projectContext: TsInspectProjectContext,
+	params: RunSymbolCommandParams,
 ): TsInspectCommandResult {
-	const { rootDir }: TsInspectProjectContext = projectContext;
-	const declaration: Node = resolveSingleSymbol(
-		projectContext,
+	const {
 		argument,
-		"signature",
+		projectContext,
+	}: RunSymbolCommandParams = params;
+
+	const {
+		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const declaration: Node = resolveSingleSymbol(
+		{
+			projectContext,
+			name: argument,
+		},
 	);
 	const type: Type = getTypeOfDeclaration(
 		declaration,
 	);
-	const callSignatures = inspectCallSignatures(
-		type,
-		declaration,
-		rootDir,
+	const callSignatures: TsInspectSignatureDescription[] = inspectCallSignatures(
+		{
+			type,
+			contextNode: declaration,
+			rootDir,
+		},
 	);
-	const constructSignatures = inspectConstructSignatures(
-		type,
-		declaration,
-		rootDir,
+	const constructSignatures: TsInspectSignatureDescription[] = inspectConstructSignatures(
+		{
+			type,
+			contextNode: declaration,
+			rootDir,
+		},
 	);
 
 	if (
 		callSignatures.length === 0
 		&& constructSignatures.length === 0
 	) {
-		const noSignatureError = new TsInspectCommandError({
+		const noSignatureError: TsInspectCommandError = new TsInspectCommandError({
 			code: "SIGNATURE_NOT_FOUND",
 			message: `No call or construct signatures were found for ${argument}.`,
 		});
@@ -610,8 +827,10 @@ function runSignatureSymbolMode(
 		symbol: argument,
 		kind: declaration.getKindName(),
 		location: getNodeLocation(
-			declaration,
-			rootDir,
+			{
+				node: declaration,
+				rootDir,
+			},
 		),
 		callSignatures,
 		constructSignatures,
@@ -622,56 +841,71 @@ function runSignatureSymbolMode(
 
 /**
  * Run the `signature` command in location mode.
+ *
+ * @param {RunLocationCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The signature result.
+ * @throws {TsInspectCommandError} When the location cannot be resolved or has no type.
  */
 function runSignatureLocationMode(
-	argument: string,
-	projectContext: TsInspectProjectContext,
+	params: RunLocationCommandParams,
 ): TsInspectCommandResult {
-	const { project, rootDir }: TsInspectProjectContext = projectContext;
-	const resolved = resolveLocation(
-		project,
+	const {
 		argument,
+		projectContext,
+	}: RunLocationCommandParams = params;
+
+	const {
+		project,
 		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const resolved: ResolvedLocation | undefined = resolveLocation(
+		{
+			project,
+			argument,
+			rootDir,
+		},
 	);
 
 	if (
 		resolved === undefined
 	) {
-		const invalidLocationError = new TsInspectCommandError({
+		const invalidLocationError: TsInspectCommandError = new TsInspectCommandError({
 			code: "INVALID_LOCATION",
 			message: `The location ${argument} could not be resolved.`,
 		});
 		throw invalidLocationError;
 	}
 
-	const { node }: {
-		node: Node;
-	} = resolved;
-	const nodeType: Type | undefined = (
-		"getType" in node
-			? node.getType()
-			: undefined
+	const {
+		node,
+	}: ResolvedLocation = resolved;
+	const nodeType: Type | undefined = getNodeResolvedType(
+		node,
 	);
 
 	if (
 		nodeType === undefined
 	) {
-		const noSignatureError = new TsInspectCommandError({
+		const noSignatureError: TsInspectCommandError = new TsInspectCommandError({
 			code: "SIGNATURE_NOT_FOUND",
 			message: `No type could be resolved at ${argument}.`,
 		});
 		throw noSignatureError;
 	}
 
-	const callSignatures = inspectCallSignatures(
-		nodeType,
-		node,
-		rootDir,
+	const callSignatures: TsInspectSignatureDescription[] = inspectCallSignatures(
+		{
+			type: nodeType,
+			contextNode: node,
+			rootDir,
+		},
 	);
-	const constructSignatures = inspectConstructSignatures(
-		nodeType,
-		node,
-		rootDir,
+	const constructSignatures: TsInspectSignatureDescription[] = inspectConstructSignatures(
+		{
+			type: nodeType,
+			contextNode: node,
+			rootDir,
+		},
 	);
 	const symbol: TsMorphSymbol | undefined = node.getSymbol();
 
@@ -683,8 +917,10 @@ function runSignatureLocationMode(
 		),
 		kind: node.getKindName(),
 		location: getNodeLocation(
-			node,
-			rootDir,
+			{
+				node,
+				rootDir,
+			},
 		),
 		callSignatures,
 		constructSignatures,
@@ -695,49 +931,72 @@ function runSignatureLocationMode(
 
 /**
  * Run the `signature` command.
+ *
+ * @param {RunSymbolCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The signature result.
  */
 function runSignatureCommand(
-	argument: string,
-	projectContext: TsInspectProjectContext,
+	params: RunSymbolCommandParams,
 ): TsInspectCommandResult {
+	const {
+		argument,
+		projectContext,
+	}: RunSymbolCommandParams = params;
+
 	const isLocationArgument: boolean = argument.includes(":");
 
 	if (
 		isLocationArgument === true
 	) {
 		const result: TsInspectCommandResult = runSignatureLocationMode(
-			argument,
-			projectContext,
+			{
+				argument,
+				projectContext,
+			},
 		);
 		return result;
 	}
 
 	const result: TsInspectCommandResult = runSignatureSymbolMode(
-		argument,
-		projectContext,
+		{
+			argument,
+			projectContext,
+		},
 	);
 	return result;
 }
 
 /**
  * Run the `definition` command.
+ *
+ * @param {RunSymbolCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The definition result.
  */
 function runDefinitionCommand(
-	argument: string,
-	projectContext: TsInspectProjectContext,
+	params: RunSymbolCommandParams,
 ): TsInspectCommandResult {
-	const { rootDir }: TsInspectProjectContext = projectContext;
-	const declaration: Node = resolveSingleSymbol(
-		projectContext,
+	const {
 		argument,
-		"definition",
+		projectContext,
+	}: RunSymbolCommandParams = params;
+
+	const {
+		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const declaration: Node = resolveSingleSymbol(
+		{
+			projectContext,
+			name: argument,
+		},
 	);
 	const symbol: TsMorphSymbol = getSymbolOfDeclaration(
 		declaration,
 	);
-	const definitions = inspectDefinitions(
-		symbol,
-		rootDir,
+	const definitions: TsInspectDefinitionResult["declarations"] = inspectDefinitions(
+		{
+			symbol,
+			rootDir,
+		},
 	);
 
 	const result: TsInspectDefinitionResult = {
@@ -750,34 +1009,49 @@ function runDefinitionCommand(
 
 /**
  * Run the `at` command.
+ *
+ * @param {RunLocationCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The at snapshot.
+ * @throws {TsInspectCommandError} When the location cannot be resolved.
  */
 function runAtCommand(
-	argument: string,
-	projectContext: TsInspectProjectContext,
+	params: RunLocationCommandParams,
 ): TsInspectCommandResult {
-	const { project, rootDir }: TsInspectProjectContext = projectContext;
-	const resolved = resolveLocation(
-		project,
+	const {
 		argument,
+		projectContext,
+	}: RunLocationCommandParams = params;
+
+	const {
+		project,
 		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const resolved: ResolvedLocation | undefined = resolveLocation(
+		{
+			project,
+			argument,
+			rootDir,
+		},
 	);
 
 	if (
 		resolved === undefined
 	) {
-		const invalidLocationError = new TsInspectCommandError({
+		const invalidLocationError: TsInspectCommandError = new TsInspectCommandError({
 			code: "INVALID_LOCATION",
 			message: `The location ${argument} could not be resolved.`,
 		});
 		throw invalidLocationError;
 	}
 
-	const { node }: {
-		node: Node;
-	} = resolved;
-	const result: TsInspectAtResult = inspectLocation(
+	const {
 		node,
-		rootDir,
+	}: ResolvedLocation = resolved;
+	const result: TsInspectAtResult = inspectLocation(
+		{
+			node,
+			rootDir,
+		},
 	);
 
 	return result;
@@ -785,38 +1059,57 @@ function runAtCommand(
 
 /**
  * Run the `imports` command.
+ *
+ * @param {RunLocationCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The imports result.
+ * @throws {TsInspectCommandError} When the file cannot be loaded.
  */
 function runImportsCommand(
-	argument: string,
-	projectContext: TsInspectProjectContext,
+	params: RunLocationCommandParams,
 ): TsInspectCommandResult {
-	const { project, rootDir }: TsInspectProjectContext = projectContext;
-	const resolved = resolveFileSource(
-		project,
+	const {
 		argument,
+		projectContext,
+	}: RunLocationCommandParams = params;
+
+	const {
+		project,
 		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const resolved: ResolvedFileSource | undefined = resolveFileSource(
+		{
+			project,
+			argument,
+			rootDir,
+		},
 	);
 
 	if (
 		resolved === undefined
 	) {
-		const fileNotFoundError = new TsInspectCommandError({
+		const fileNotFoundError: TsInspectCommandError = new TsInspectCommandError({
 			code: "FILE_NOT_FOUND",
 			message: `The file ${argument} could not be loaded.`,
 		});
 		throw fileNotFoundError;
 	}
 
-	const sourceFile: SourceFile = resolved.sourceFile;
-	const imports = inspectImports(
+	const {
 		sourceFile,
-		rootDir,
+	}: ResolvedFileSource = resolved;
+	const imports: TsInspectImportDescription[] = inspectImports(
+		{
+			sourceFile,
+			rootDir,
+		},
 	);
 
 	const result: TsInspectImportsResult = {
 		file: getRepoRelativePath(
-			sourceFile.getFilePath(),
-			rootDir,
+			{
+				absolutePath: sourceFile.getFilePath(),
+				rootDir,
+			},
 		),
 		imports,
 	};
@@ -826,38 +1119,57 @@ function runImportsCommand(
 
 /**
  * Run the `exports` command.
+ *
+ * @param {RunLocationCommandParams} params - The argument and the loaded project context.
+ * @returns {TsInspectCommandResult} The exports result.
+ * @throws {TsInspectCommandError} When the file cannot be loaded.
  */
 function runExportsCommand(
-	argument: string,
-	projectContext: TsInspectProjectContext,
+	params: RunLocationCommandParams,
 ): TsInspectCommandResult {
-	const { project, rootDir }: TsInspectProjectContext = projectContext;
-	const resolved = resolveFileSource(
-		project,
+	const {
 		argument,
+		projectContext,
+	}: RunLocationCommandParams = params;
+
+	const {
+		project,
 		rootDir,
+	}: TsInspectProjectContext = projectContext;
+	const resolved: ResolvedFileSource | undefined = resolveFileSource(
+		{
+			project,
+			argument,
+			rootDir,
+		},
 	);
 
 	if (
 		resolved === undefined
 	) {
-		const fileNotFoundError = new TsInspectCommandError({
+		const fileNotFoundError: TsInspectCommandError = new TsInspectCommandError({
 			code: "FILE_NOT_FOUND",
 			message: `The file ${argument} could not be loaded.`,
 		});
 		throw fileNotFoundError;
 	}
 
-	const sourceFile: SourceFile = resolved.sourceFile;
-	const exportInfo = inspectExports(
+	const {
 		sourceFile,
-		rootDir,
+	}: ResolvedFileSource = resolved;
+	const exportInfo: TsInspectExportsInfo = inspectExports(
+		{
+			sourceFile,
+			rootDir,
+		},
 	);
 
 	const result: TsInspectExportsResult = {
 		file: getRepoRelativePath(
-			sourceFile.getFilePath(),
-			rootDir,
+			{
+				absolutePath: sourceFile.getFilePath(),
+				rootDir,
+			},
 		),
 		exports: exportInfo.exports,
 		defaultExport: exportInfo.defaultExport,
@@ -869,99 +1181,124 @@ function runExportsCommand(
 /**
  * Dispatch a command to its inspection function.
  *
- * @param {TsInspectParsedArguments} parsed - The validated command and argument.
- * @param {TsInspectProjectContext} projectContext - The loaded project.
+ * @param {DispatchCommandParams} params - The validated command and argument plus the loaded project.
  * @returns {TsInspectCommandResult} The command result.
  * @throws {TsInspectCommandError} When the query itself fails.
  */
 function dispatchCommand(
-	parsed: TsInspectParsedArguments,
-	projectContext: TsInspectProjectContext,
+	params: DispatchCommandParams,
 ): TsInspectCommandResult {
-	const { command, argument }: TsInspectParsedArguments = parsed;
+	const {
+		parsed,
+		projectContext,
+	}: DispatchCommandParams = params;
+
+	const {
+		command,
+		argument,
+	}: TsInspectParsedArguments = parsed;
+
+	const commandParams: RunSymbolCommandParams = {
+		argument,
+		projectContext,
+	};
+	const locationParams: RunLocationCommandParams = {
+		argument,
+		projectContext,
+	};
+
+	let result: TsInspectCommandResult;
 
 	switch (command) {
 		case "params": {
-			return runParamsCommand(
-				argument,
-				projectContext,
+			result = runParamsCommand(
+				commandParams,
 			);
+			break;
 		}
 		case "return": {
-			return runReturnCommand(
-				argument,
-				projectContext,
+			result = runReturnCommand(
+				commandParams,
 			);
+			break;
 		}
 		case "properties": {
-			return runPropertiesCommand(
-				argument,
-				projectContext,
+			result = runPropertiesCommand(
+				commandParams,
 			);
+			break;
 		}
 		case "type": {
-			return runTypeCommand(
-				argument,
-				projectContext,
+			result = runTypeCommand(
+				commandParams,
 			);
+			break;
 		}
 		case "signature": {
-			return runSignatureCommand(
-				argument,
-				projectContext,
+			result = runSignatureCommand(
+				commandParams,
 			);
+			break;
 		}
 		case "definition": {
-			return runDefinitionCommand(
-				argument,
-				projectContext,
+			result = runDefinitionCommand(
+				commandParams,
 			);
+			break;
 		}
 		case "at": {
-			return runAtCommand(
-				argument,
-				projectContext,
+			result = runAtCommand(
+				locationParams,
 			);
+			break;
 		}
 		case "imports": {
-			return runImportsCommand(
-				argument,
-				projectContext,
+			result = runImportsCommand(
+				locationParams,
 			);
+			break;
 		}
 		case "exports": {
-			return runExportsCommand(
-				argument,
-				projectContext,
+			result = runExportsCommand(
+				locationParams,
 			);
+			break;
 		}
 		default: {
-			const invalidCommandError = new TsInspectCommandError({
+			const commandLabel: string = String(command);
+			const invalidCommandError: TsInspectCommandError = new TsInspectCommandError({
 				code: "INVALID_COMMAND",
-				message: `Unknown command ${command}.`,
+				message: `Unknown command ${commandLabel}.`,
 			});
 			throw invalidCommandError;
 		}
 	}
+
+	return result;
 }
 
 /**
  * Wrap a command result in the success envelope.
  *
- * @param {TsInspectParsedArguments} parsed - The validated command and argument.
- * @param {TsInspectCommandResult} result - The command result DTO.
+ * @param {BuildSuccessEnvelopeParams} params - The parsed arguments and the command result DTO.
  * @returns {TsInspectResult} The success envelope.
  */
 function buildSuccessEnvelope(
-	parsed: TsInspectParsedArguments,
-	result: TsInspectCommandResult,
+	params: BuildSuccessEnvelopeParams,
 ): TsInspectResult {
+	const {
+		parsed,
+		result,
+	}: BuildSuccessEnvelopeParams = params;
+
 	const successResult: TsInspectResult = {
 		ok: true,
 		command: parsed.command,
 		query: buildQuery(
-			parsed.command,
-			parsed.argument,
+			{
+				command: parsed.command,
+				argument: parsed.argument,
+			},
 		),
 		result,
 	};
@@ -972,22 +1309,26 @@ function buildSuccessEnvelope(
 /**
  * Wrap an error into the failure envelope.
  *
- * @param {TsInspectParsedArguments} parsed - The validated command and argument.
- * @param {TsInspectCommandError} error - The typed command error.
- * @param {TsInspectSymbolCandidate[] | undefined} candidates - Optional ambiguity candidates.
+ * @param {BuildFailureEnvelopeParams} params - The parsed arguments, the typed error, and optional candidates.
  * @returns {TsInspectResult} The failure envelope.
  */
 function buildFailureEnvelope(
-	parsed: TsInspectParsedArguments,
-	error: TsInspectCommandError,
-	candidates: TsInspectSymbolCandidate[] | undefined,
+	params: BuildFailureEnvelopeParams,
 ): TsInspectResult {
+	const {
+		parsed,
+		error,
+		candidates,
+	}: BuildFailureEnvelopeParams = params;
+
 	const failureResult: TsInspectResult = {
 		ok: false,
 		command: parsed.command,
 		query: buildQuery(
-			parsed.command,
-			parsed.argument,
+			{
+				command: parsed.command,
+				argument: parsed.argument,
+			},
 		),
 		error: {
 			code: error.code,
@@ -1000,20 +1341,22 @@ function buildFailureEnvelope(
 }
 
 /**
- * Extract a best-effort parsed argument from the raw argv for error
+ * Extract a best-effort parsed argument from the raw tokens for error
  * envelopes that fire before argument parsing succeeds.
  *
- * @param {string[]} argv - The raw process argument vector.
+ * @param {BuildFallbackParsedArgumentsParams} params - The raw command tokens.
  * @returns {TsInspectParsedArguments} A best-effort command and argument.
  */
 function buildFallbackParsedArguments(
-	argv: string[],
+	params: BuildFallbackParsedArgumentsParams,
 ): TsInspectParsedArguments {
-	const tokens: string[] = argv.slice(2);
+	const {
+		argv,
+	}: BuildFallbackParsedArgumentsParams = params;
 
 	const rawCommand: string = (
-		tokens.length > 0
-			? tokens[0]
+		argv.length > 0
+			? argv[0]
 			: ""
 	);
 
@@ -1029,15 +1372,18 @@ function buildFallbackParsedArguments(
 		"exports",
 	];
 
-	const command: TsInspectCommand = (
+	let command: TsInspectCommand;
+	if (
 		(knownCommands as string[]).includes(rawCommand)
-			? rawCommand as TsInspectCommand
-			: "at"
-	);
+	) {
+		command = rawCommand as TsInspectCommand;
+	} else {
+		command = "at";
+	}
 
 	const argument: string = (
-		tokens.length > 1
-			? tokens[1]
+		argv.length > 1
+			? argv[1]
 			: ""
 	);
 
@@ -1050,82 +1396,167 @@ function buildFallbackParsedArguments(
 }
 
 /**
- * CLI entry: parse arguments, initialize the project, dispatch the command,
- * serialize the result to stdout, and set the process exit code.
+ * Convert a caught error at the CLI boundary into the failure envelope.
+ *
+ * Distinguishes typed `TsInspectCommandError` failures from unexpected
+ * errors, classifying the latter as project-initialization or inspection
+ * failures based on the message.
+ *
+ * @param {BuildFailureResultParams} params - The caught error, the raw tokens, and parsed arguments when available.
+ * @returns {TsInspectResult} The failure envelope.
+ */
+function buildFailureResult(
+	params: BuildFailureResultParams,
+): TsInspectResult {
+	const {
+		caughtError,
+		argv,
+		parsed,
+	}: BuildFailureResultParams = params;
+
+	const cause: Error = (
+		caughtError instanceof Error
+			? caughtError
+			: new Error(String(caughtError))
+	);
+
+	const parsedForError: TsInspectParsedArguments = (
+		parsed ?? buildFallbackParsedArguments(
+			{
+				argv,
+			},
+		)
+	);
+
+	const isCommandError: boolean = (
+		cause instanceof TsInspectCommandError
+	);
+
+	let code: TsInspectErrorCode;
+	if (
+		isCommandError === true
+	) {
+		code = (cause as TsInspectCommandError).code;
+	} else if (
+		cause.message.includes("tsconfig")
+	) {
+		code = "PROJECT_INITIALIZATION_FAILED";
+	} else if (
+		cause.message.includes("repository root")
+	) {
+		code = "PROJECT_INITIALIZATION_FAILED";
+	} else {
+		code = "INSPECTION_FAILED";
+	}
+
+	const error: TsInspectCommandError = (
+		isCommandError === true
+			? (cause as TsInspectCommandError)
+			: new TsInspectCommandError({
+				code,
+				message: cause.message,
+			})
+	);
+
+	const envelope: TsInspectResult = buildFailureEnvelope(
+		{
+			parsed: parsedForError,
+			error,
+			candidates: error.candidates,
+		},
+	);
+
+	return envelope;
+}
+
+/**
+ * Run the synchronous inspection pipeline and return the typed envelope.
+ *
+ * Parses arguments, initializes the project, dispatches the command, and
+ * wraps the outcome in the success or structured-failure envelope.
+ *
+ * @param {string[]} tokens - The command tokens following any process prefix.
+ * @returns {TsInspectResult} The typed result envelope.
+ */
+function runInspectionPipeline(
+	tokens: string[],
+): TsInspectResult {
+	let parsed: TsInspectParsedArguments | undefined;
+
+	try {
+		const parsedArguments: TsInspectParsedArguments = parseTsInspectArguments(
+			tokens,
+		);
+		parsed = parsedArguments;
+
+		const projectContext: TsInspectProjectContext = createTsInspectProject();
+		const commandResult: TsInspectCommandResult = dispatchCommand(
+			{
+				parsed: parsedArguments,
+				projectContext,
+			},
+		);
+
+		const successEnvelope: TsInspectResult = buildSuccessEnvelope(
+			{
+				parsed: parsedArguments,
+				result: commandResult,
+			},
+		);
+
+		return successEnvelope;
+	} catch (caughtError) {
+		const failureEnvelope: TsInspectResult = buildFailureResult(
+			{
+				caughtError,
+				argv: tokens,
+				parsed,
+			},
+		);
+
+		return failureEnvelope;
+	}
+}
+
+/**
+ * Run a single ts-inspect inspection and return the typed result envelope.
+ *
+ * This is the programmatic API: it performs no stdout writes and sets no
+ * exit code. The pipeline itself is synchronous; the promise wrapper keeps
+ * the API await-friendly for downstream async orchestrators.
+ *
+ * @param {string[]} tokens - The command tokens, e.g. `["params", "foo"]`.
+ * @returns {Promise<TsInspectResult>} The typed result envelope.
+ */
+export async function runTsInspect(
+	tokens: string[],
+): Promise<TsInspectResult> {
+	const envelope: TsInspectResult = runInspectionPipeline(
+		tokens,
+	);
+	const awaitedEnvelope: Promise<TsInspectResult> = Promise.resolve(
+		envelope,
+	);
+	const resolvedEnvelope: TsInspectResult = await awaitedEnvelope;
+
+	return resolvedEnvelope;
+}
+
+/**
+ * CLI entry: run the inspection, write the JSON envelope to stdout, and set
+ * the process exit code. Stdout carries exclusively the machine-readable
+ * result; diagnostics never mix in.
  *
  * @param {string[]} argv - The raw process argument vector.
  * @returns {Promise<void>}
  */
-async function main(
+async function runCli(
 	argv: string[],
 ): Promise<void> {
-	let parsed: TsInspectParsedArguments;
-	let projectContext: TsInspectProjectContext;
-	let commandResult: TsInspectCommandResult;
+	const tokens: string[] = argv.slice(PROCESS_ARGV_TOKEN_OFFSET);
 
-	try {
-		parsed = parseTsInspectArguments(
-			argv,
-		);
-		projectContext = createTsInspectProject();
-		commandResult = dispatchCommand(
-			parsed,
-			projectContext,
-		);
-	} catch (caughtError) {
-		const cause: Error = (
-			caughtError instanceof Error
-				? caughtError
-				: new Error(String(caughtError))
-		);
-
-		const parsedForError: TsInspectParsedArguments = (
-			typeof parsed === "object"
-				? parsed
-				: buildFallbackParsedArguments(
-					argv,
-				)
-		);
-
-		const isCommandError: boolean = (
-			cause instanceof TsInspectCommandError
-		);
-
-		const code: TsInspectErrorCode = (
-			isCommandError === true
-				? (cause as TsInspectCommandError).code
-				: cause.message.includes("tsconfig")
-					? "PROJECT_INITIALIZATION_FAILED"
-					: cause.message.includes("repository root")
-						? "PROJECT_INITIALIZATION_FAILED"
-						: "INSPECTION_FAILED"
-		);
-
-		const error: TsInspectCommandError = (
-			isCommandError === true
-				? (cause as TsInspectCommandError)
-				: new TsInspectCommandError({
-					code,
-					message: cause.message,
-				})
-		);
-
-		const envelope: TsInspectResult = buildFailureEnvelope(
-			parsedForError,
-			error,
-			error.candidates,
-		);
-		serializeTsInspectResult(
-			envelope,
-		);
-		process.exitCode = TS_INSPECT_EXIT_CODE_FAILURE;
-
-		return;
-	}
-
-	const envelope: TsInspectResult = buildSuccessEnvelope(
-		parsed,
-		commandResult,
+	const envelope: TsInspectResult = await runTsInspect(
+		tokens,
 	);
 
 	serializeTsInspectResult(
@@ -1141,6 +1572,31 @@ async function main(
 	}
 }
 
-void main(
-	process.argv,
+/**
+ * Whether this module is the direct process entry point.
+ *
+ * Guards the CLI invocation so importing the module as a library (via the
+ * `runTsInspect` API) does not execute the CLI as a side effect. The
+ * argument path is realpath-resolved because npm bin shims invoke the
+ * target through a symlink, while `import.meta.url` is already the real
+ * file URL.
+ */
+const isMainEntry: boolean = (
+	process.argv.length > PROCESS_ARGV_TOKEN_OFFSET
+	&& import.meta.url === pathToFileURL(
+		realpathSync(process.argv[1]),
+	).href
 );
+if (
+	isMainEntry === true
+) {
+	try {
+		await runCli(
+			process.argv,
+		);
+	} catch (caughtError) {
+		const errorMessage: string = String(caughtError);
+		process.stderr.write(`${errorMessage}\n`);
+		process.exitCode = TS_INSPECT_EXIT_CODE_FAILURE;
+	}
+}

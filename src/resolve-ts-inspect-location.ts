@@ -1,30 +1,34 @@
 import {
 	existsSync,
 } from "node:fs";
-
 import {
 	extname,
 	isAbsolute,
-	join,
 	resolve,
 } from "node:path";
 
 import type {
-	Node,
-	Project,
-	SourceFile,
-} from "ts-morph";
-
-import type {
+	LoadSourceFileParams,
+	PositionFromLineAndColumnParams,
+	ResolvedFileSource,
+	ResolvedLocation,
+	ResolveFilePathParams,
+	ResolveFileSourceParams,
+	ResolveLocationParams,
 	TsInspectParsedLocation,
-} from "@/types/tools/TsInspect/TsInspect-types";
+} from "@types-internal/TsInspect-types.js";
 
 import {
 	TS_INSPECT_MAX_ANCESTOR_TRAVERSAL,
 	TS_INSPECT_MEANINGFUL_NODE_KINDS,
 	TS_INSPECT_SUPPORTED_EXTENSIONS,
 	TS_INSPECT_TRIVIAL_NODE_KINDS,
-} from "@/config/tools/TsInspect/TsInspect-config";
+} from "@config/TsInspect-config.js";
+
+import type {
+	Node,
+	SourceFile,
+} from "ts-morph";
 
 const LOCATION_PATTERN: RegExp = /^(.+):(\d+):(\d+)$/;
 
@@ -99,7 +103,7 @@ function hasSupportedExtension(
 		filePath,
 	);
 	const supported: boolean = (
-		TS_INSPECT_SUPPORTED_EXTENSIONS as string[]
+		TS_INSPECT_SUPPORTED_EXTENSIONS
 	).includes(extension);
 
 	return supported;
@@ -108,14 +112,17 @@ function hasSupportedExtension(
 /**
  * Resolve a possibly-relative file path against the repository root.
  *
- * @param {string} filePath - The file path from the location argument.
- * @param {string} rootDir - The repository root directory.
+ * @param {ResolveFilePathParams} params - The file path and the repository root.
  * @returns {string} An absolute path to the file.
  */
 function resolveFilePath(
-	filePath: string,
-	rootDir: string,
+	params: ResolveFilePathParams,
 ): string {
+	const {
+		filePath,
+		rootDir,
+	}: ResolveFilePathParams = params;
+
 	let absolutePath: string;
 	if (
 		isAbsolute(
@@ -139,14 +146,17 @@ function resolveFilePath(
  * Lines are located by splitting the full text on newlines; the column is
  * the character offset within the line, also converted from 1-based.
  *
- * @param {SourceFile} sourceFile - The source file containing the text.
- * @param {TsInspectParsedLocation} location - The 1-based line and column.
+ * @param {PositionFromLineAndColumnParams} params - The source file and the 1-based location.
  * @returns {number | undefined} The 0-based position, or undefined when out of range.
  */
 function positionFromLineAndColumn(
-	sourceFile: SourceFile,
-	location: TsInspectParsedLocation,
+	params: PositionFromLineAndColumnParams,
 ): number | undefined {
+	const {
+		sourceFile,
+		location,
+	}: PositionFromLineAndColumnParams = params;
+
 	const fullText: string = sourceFile.getFullText();
 	const lines: string[] = fullText.split("\n");
 
@@ -189,7 +199,7 @@ function isMeaningfulNodeKind(
 	kind: string,
 ): boolean {
 	const meaningful: boolean = (
-		TS_INSPECT_MEANINGFUL_NODE_KINDS as string[]
+		TS_INSPECT_MEANINGFUL_NODE_KINDS
 	).includes(kind);
 
 	return meaningful;
@@ -205,7 +215,7 @@ function isTrivialNodeKind(
 	kind: string,
 ): boolean {
 	const trivial: boolean = (
-		TS_INSPECT_TRIVIAL_NODE_KINDS as string[]
+		TS_INSPECT_TRIVIAL_NODE_KINDS
 	).includes(kind);
 
 	return trivial;
@@ -260,14 +270,17 @@ function findMeaningfulNode(
  * No filesystem writes occur; the file is added to the in-memory project so
  * semantic resolution can proceed.
  *
- * @param {Project} project - The loaded ts-morph project.
- * @param {string} absolutePath - The absolute path of the file to load.
+ * @param {LoadSourceFileParams} params - The loaded project and the absolute file path.
  * @returns {SourceFile | undefined} The loaded source file, or undefined when not loadable.
  */
 function loadSourceFile(
-	project: Project,
-	absolutePath: string,
+	params: LoadSourceFileParams,
 ): SourceFile | undefined {
+	const {
+		project,
+		absolutePath,
+	}: LoadSourceFileParams = params;
+
 	const existing: SourceFile | undefined = project.getSourceFile(
 		absolutePath,
 	);
@@ -284,7 +297,8 @@ function loadSourceFile(
 		);
 		return sourceFile;
 	} catch {
-		return undefined;
+		const notLoadable: undefined = undefined;
+		return notLoadable;
 	}
 }
 
@@ -294,21 +308,18 @@ function loadSourceFile(
  * Validates the file exists, carries a supported extension, is loadable by
  * the project, and that the line and column are within bounds.
  *
- * @param {Project} project - The loaded ts-morph project.
- * @param {string} argument - The raw `file:line:column` argument.
- * @param {string} rootDir - The repository root directory.
- * @returns {{ node: Node; sourceFile: SourceFile; location: TsInspectParsedLocation } | undefined}
- * The resolved node, its source file, and the parsed location; undefined on any failure.
+ * @param {ResolveLocationParams} params - The project, the raw location argument, and the repository root.
+ * @returns {ResolvedLocation} The resolved node, its source file, and the parsed location; undefined on any failure.
  */
 function resolveLocation(
-	project: Project,
-	argument: string,
-	rootDir: string,
-): {
-	node: Node;
-	sourceFile: SourceFile;
-	location: TsInspectParsedLocation;
-} | undefined {
+	params: ResolveLocationParams,
+): ResolvedLocation | undefined {
+	const {
+		project,
+		argument,
+		rootDir,
+	}: ResolveLocationParams = params;
+
 	const parsedLocation: TsInspectParsedLocation | undefined = parseLocationArgument(
 		argument,
 	);
@@ -330,8 +341,10 @@ function resolveLocation(
 	}
 
 	const absolutePath: string = resolveFilePath(
-		parsedLocation.filePath,
-		rootDir,
+		{
+			filePath: parsedLocation.filePath,
+			rootDir,
+		},
 	);
 	const fileExists: boolean = existsSync(
 		absolutePath,
@@ -344,8 +357,10 @@ function resolveLocation(
 	}
 
 	const sourceFile: SourceFile | undefined = loadSourceFile(
-		project,
-		absolutePath,
+		{
+			project,
+			absolutePath,
+		},
 	);
 
 	if (
@@ -355,8 +370,10 @@ function resolveLocation(
 	}
 
 	const position: number | undefined = positionFromLineAndColumn(
-		sourceFile,
-		parsedLocation,
+		{
+			sourceFile,
+			location: parsedLocation,
+		},
 	);
 
 	if (
@@ -375,16 +392,14 @@ function resolveLocation(
 		return undefined;
 	}
 
-	const node: Node = findMeaningfulNode(
-		deepestNode,
-	) ?? deepestNode;
+	const meaningfulNode: Node = (
+		findMeaningfulNode(
+			deepestNode,
+		) ?? deepestNode
+	);
 
-	const result: {
-		node: Node;
-		sourceFile: SourceFile;
-		location: TsInspectParsedLocation;
-	} = {
-		node,
+	const result: ResolvedLocation = {
+		node: meaningfulNode,
 		sourceFile,
 		location: parsedLocation,
 	};
@@ -400,18 +415,18 @@ function resolveLocation(
  * into the in-memory project. Used by the `imports` and `exports` commands
  * which operate on whole files rather than a specific position.
  *
- * @param {Project} project - The loaded ts-morph project.
- * @param {string} argument - The raw file path argument.
- * @param {string} rootDir - The repository root directory.
- * @returns {{ sourceFile: SourceFile } | undefined} The loaded source file, or undefined on failure.
+ * @param {ResolveFileSourceParams} params - The project, the raw file path argument, and the repository root.
+ * @returns {ResolvedFileSource | undefined} The loaded source file, or undefined on failure.
  */
 function resolveFileSource(
-	project: Project,
-	argument: string,
-	rootDir: string,
-): {
-	sourceFile: SourceFile;
-} | undefined {
+	params: ResolveFileSourceParams,
+): ResolvedFileSource | undefined {
+	const {
+		project,
+		argument,
+		rootDir,
+	}: ResolveFileSourceParams = params;
+
 	const supported: boolean = hasSupportedExtension(
 		argument,
 	);
@@ -423,8 +438,10 @@ function resolveFileSource(
 	}
 
 	const absolutePath: string = resolveFilePath(
-		argument,
-		rootDir,
+		{
+			filePath: argument,
+			rootDir,
+		},
 	);
 	const fileExists: boolean = existsSync(
 		absolutePath,
@@ -437,8 +454,10 @@ function resolveFileSource(
 	}
 
 	const sourceFile: SourceFile | undefined = loadSourceFile(
-		project,
-		absolutePath,
+		{
+			project,
+			absolutePath,
+		},
 	);
 
 	if (
@@ -447,9 +466,7 @@ function resolveFileSource(
 		return undefined;
 	}
 
-	const result: {
-		sourceFile: SourceFile;
-	} = {
+	const result: ResolvedFileSource = {
 		sourceFile,
 	};
 

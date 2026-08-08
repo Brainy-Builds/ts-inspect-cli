@@ -1,7 +1,6 @@
 import {
 	existsSync,
 } from "node:fs";
-
 import {
 	join,
 	resolve,
@@ -13,11 +12,11 @@ import {
 
 import type {
 	TsInspectProjectContext,
-} from "@/types/tools/TsInspect/TsInspect-types";
+} from "@types-internal/TsInspect-types.js";
 
 import {
 	TS_INSPECT_TSCONFIG_PATH,
-} from "@/config/tools/TsInspect/TsInspect-config";
+} from "@config/TsInspect-config.js";
 
 /**
  * Walk upward from the current working directory until a directory containing
@@ -30,24 +29,16 @@ function resolveRepositoryRoot(
 	startDir: string,
 ): string {
 	let currentDir: string = startDir;
-
-	while (
-		true
-	) {
-		const packageJsonPath: string = join(
+	let packageJsonExists: boolean = existsSync(
+		join(
 			currentDir,
 			"package.json",
-		);
-		const packageJsonExists: boolean = existsSync(
-			packageJsonPath,
-		);
+		),
+	);
 
-		if (
-			packageJsonExists === true
-		) {
-			return currentDir;
-		}
-
+	while (
+		packageJsonExists === false
+	) {
 		const parentDir: string = resolve(
 			currentDir,
 			"..",
@@ -63,7 +54,15 @@ function resolveRepositoryRoot(
 		}
 
 		currentDir = parentDir;
+		packageJsonExists = existsSync(
+			join(
+				currentDir,
+				"package.json",
+			),
+		);
 	}
+
+	return currentDir;
 }
 
 /**

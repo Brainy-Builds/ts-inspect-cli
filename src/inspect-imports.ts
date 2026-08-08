@@ -1,29 +1,37 @@
 import type {
+	BuildImportDescriptionParams,
+	BuildNamedImportDescriptionParams,
+	InspectImportsParams,
+	TsInspectImportDescription,
+	TsInspectNamedImportDescription,
+} from "@types-internal/TsInspect-types.js";
+
+import {
+	getRepoRelativeSourcePath,
+} from "./ts-inspect-helpers.js";
+
+import type {
+	Identifier,
 	ImportDeclaration,
 	ImportSpecifier,
 	SourceFile,
 } from "ts-morph";
 
-import type {
-	TsInspectImportDescription,
-	TsInspectNamedImportDescription,
-} from "@/types/tools/TsInspect/TsInspect-types";
-
-import {
-	getRepoRelativeSourcePath,
-} from "./ts-inspect-helpers";
-
 /**
  * Build a named-import description DTO from an import specifier.
  *
- * @param {ImportSpecifier} specifier - The named import specifier.
+ * @param {BuildNamedImportDescriptionParams} params - The named import specifier.
  * @returns {TsInspectNamedImportDescription} The named-import description.
  */
 function buildNamedImportDescription(
-	specifier: ImportSpecifier,
+	params: BuildNamedImportDescriptionParams,
 ): TsInspectNamedImportDescription {
+	const {
+		specifier,
+	}: BuildNamedImportDescriptionParams = params;
+
 	const name: string = specifier.getName();
-	const aliasNode = specifier.getAliasNode();
+	const aliasNode: Identifier | undefined = specifier.getAliasNode();
 	const alias: string | undefined = (
 		aliasNode !== undefined
 			? aliasNode.getText()
@@ -47,28 +55,32 @@ function buildNamedImportDescription(
  * source file (a semantic resolution, not string parsing). Also reports
  * whether the specifier uses a configured path alias.
  *
- * @param {ImportDeclaration} importDeclaration - The import declaration.
- * @param {string} rootDir - The repository root directory.
+ * @param {BuildImportDescriptionParams} params - The import declaration and the repository root.
  * @returns {TsInspectImportDescription} The import description.
  */
 function buildImportDescription(
-	importDeclaration: ImportDeclaration,
-	rootDir: string,
+	params: BuildImportDescriptionParams,
 ): TsInspectImportDescription {
+	const {
+		importDeclaration,
+		rootDir,
+	}: BuildImportDescriptionParams = params;
+
 	const moduleSpecifier: string = importDeclaration.getModuleSpecifierValue();
 	const resolvedSourceFile: SourceFile | undefined = importDeclaration.getModuleSpecifierSourceFile();
 
 	let external: boolean;
 	let resolvedPath: string | undefined;
 	let inProject: boolean;
-	let usesAlias: boolean;
 
 	if (
 		resolvedSourceFile !== undefined
 	) {
 		resolvedPath = getRepoRelativeSourcePath(
-			resolvedSourceFile,
-			rootDir,
+			{
+				sourceFile: resolvedSourceFile,
+				rootDir,
+			},
 		);
 		external = resolvedSourceFile.isInNodeModules();
 		inProject = external === false;
@@ -79,19 +91,19 @@ function buildImportDescription(
 	}
 
 	const isRelative: boolean = importDeclaration.isModuleSpecifierRelative();
-	usesAlias = (
+	const usesAlias: boolean = (
 		isRelative === false
 		&& inProject === true
 	);
 
-	const defaultImportNode = importDeclaration.getDefaultImport();
+	const defaultImportNode: Identifier | undefined = importDeclaration.getDefaultImport();
 	const defaultImport: string | undefined = (
 		defaultImportNode !== undefined
 			? defaultImportNode.getText()
 			: undefined
 	);
 
-	const namespaceImportNode = importDeclaration.getNamespaceImport();
+	const namespaceImportNode: Identifier | undefined = importDeclaration.getNamespaceImport();
 	const namespaceImport: string | undefined = (
 		namespaceImportNode !== undefined
 			? namespaceImportNode.getText()
@@ -108,7 +120,9 @@ function buildImportDescription(
 	) {
 		const specifier: ImportSpecifier = namedImportNodes[index];
 		const description: TsInspectNamedImportDescription = buildNamedImportDescription(
-			specifier,
+			{
+				specifier,
+			},
 		);
 		namedImports.push(description);
 	}
@@ -136,14 +150,17 @@ function buildImportDescription(
  * Only the file's own imports are reported; the dependency graph is not
  * traversed recursively.
  *
- * @param {SourceFile} sourceFile - The source file to inspect.
- * @param {string} rootDir - The repository root directory.
+ * @param {InspectImportsParams} params - The source file to inspect and the repository root.
  * @returns {TsInspectImportDescription[]} The import descriptions.
  */
 function inspectImports(
-	sourceFile: SourceFile,
-	rootDir: string,
+	params: InspectImportsParams,
 ): TsInspectImportDescription[] {
+	const {
+		sourceFile,
+		rootDir,
+	}: InspectImportsParams = params;
+
 	const importDescriptions: TsInspectImportDescription[] = [];
 	const importDeclarations: ImportDeclaration[] = sourceFile.getImportDeclarations();
 
@@ -154,8 +171,10 @@ function inspectImports(
 	) {
 		const importDeclaration: ImportDeclaration = importDeclarations[index];
 		const description: TsInspectImportDescription = buildImportDescription(
-			importDeclaration,
-			rootDir,
+			{
+				importDeclaration,
+				rootDir,
+			},
 		);
 		importDescriptions.push(description);
 	}

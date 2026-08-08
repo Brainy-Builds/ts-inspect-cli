@@ -1,21 +1,22 @@
 import type {
-	FunctionDeclaration,
-	ParameterDeclaration,
-	Type,
-} from "ts-morph";
-
-import type {
+	BuildParameterDescriptionParams,
+	InspectFunctionParametersParams,
 	TsInspectParameterDescription,
-} from "@/types/tools/TsInspect/TsInspect-types";
+	TsInspectPropertyDescription,
+	TsInspectTypeText,
+} from "@types-internal/TsInspect-types.js";
 
 import {
 	inspectProperties,
-} from "./inspect-properties";
-
+} from "./inspect-properties.js";
 import {
-	getNodeLocation,
 	renderTypeText,
-} from "./ts-inspect-helpers";
+} from "./ts-inspect-helpers.js";
+
+import type {
+	ParameterDeclaration,
+	Type,
+} from "ts-morph";
 
 /**
  * Whether a parameter type is an object-like type worth expanding.
@@ -30,7 +31,8 @@ function isObjectLikeParameterType(
 		parameterType.isUnion() === true
 		|| parameterType.isIntersection() === true
 	) {
-		return true;
+		const isUnionOrIntersection: boolean = true;
+		return isUnionOrIntersection;
 	}
 
 	const isObjectLike: boolean = (
@@ -50,19 +52,24 @@ function isObjectLikeParameterType(
  * Object-like parameters are expanded into their direct properties; primitive
  * parameters yield an empty properties array.
  *
- * @param {ParameterDeclaration} parameter - The parameter declaration.
- * @param {string} rootDir - The repository root directory.
+ * @param {BuildParameterDescriptionParams} params - The parameter and the repository root.
  * @returns {TsInspectParameterDescription} The parameter description.
  */
 function buildParameterDescription(
-	parameter: ParameterDeclaration,
-	rootDir: string,
+	params: BuildParameterDescriptionParams,
 ): TsInspectParameterDescription {
+	const {
+		parameter,
+		rootDir,
+	}: BuildParameterDescriptionParams = params;
+
 	const name: string = parameter.getName();
 	const parameterType: Type = parameter.getType();
-	const typeText = renderTypeText(
-		parameterType,
-		parameter,
+	const typeText: TsInspectTypeText = renderTypeText(
+		{
+			type: parameterType,
+			contextNode: parameter,
+		},
 	);
 	const optional: boolean = parameter.isOptional();
 	const rest: boolean = parameter.isRestParameter();
@@ -70,16 +77,18 @@ function buildParameterDescription(
 		parameter.getInitializer() !== undefined
 	);
 
-	let properties;
+	let properties: TsInspectPropertyDescription[];
 	if (
 		isObjectLikeParameterType(
 			parameterType,
 		) === true
 	) {
 		properties = inspectProperties(
-			parameterType,
-			parameter,
-			rootDir,
+			{
+				type: parameterType,
+				contextNode: parameter,
+				rootDir,
+			},
 		);
 	} else {
 		properties = [];
@@ -100,14 +109,17 @@ function buildParameterDescription(
 /**
  * Inspect all parameters of a function declaration.
  *
- * @param {FunctionDeclaration} functionDeclaration - The function to inspect.
- * @param {string} rootDir - The repository root directory.
+ * @param {InspectFunctionParametersParams} params - The function to inspect and the repository root.
  * @returns {TsInspectParameterDescription[]} The parameter descriptions.
  */
 function inspectFunctionParameters(
-	functionDeclaration: FunctionDeclaration,
-	rootDir: string,
+	params: InspectFunctionParametersParams,
 ): TsInspectParameterDescription[] {
+	const {
+		functionDeclaration,
+		rootDir,
+	}: InspectFunctionParametersParams = params;
+
 	const parameterDescriptions: TsInspectParameterDescription[] = [];
 	const parameters: ParameterDeclaration[] = functionDeclaration.getParameters();
 
@@ -118,8 +130,10 @@ function inspectFunctionParameters(
 	) {
 		const parameter: ParameterDeclaration = parameters[index];
 		const description: TsInspectParameterDescription = buildParameterDescription(
-			parameter,
-			rootDir,
+			{
+				parameter,
+				rootDir,
+			},
 		);
 		parameterDescriptions.push(description);
 	}

@@ -4,33 +4,43 @@ import {
 } from "node:path";
 
 import type {
-	Node,
-	SourceFile,
-	Type,
-} from "ts-morph";
-
-import type {
+	BoundTextParams,
+	GetDeclarationInfoParams,
+	GetLocationFromPositionParams,
+	GetNodeLocationParams,
+	GetRepoRelativePathParams,
+	GetRepoRelativeSourcePathParams,
+	RenderTypeTextParams,
 	TsInspectDeclarationInfo,
 	TsInspectLocation,
 	TsInspectTypeText,
-} from "@/types/tools/TsInspect/TsInspect-types";
+} from "@types-internal/TsInspect-types.js";
 
 import {
 	TS_INSPECT_MAX_TEXT_LENGTH,
 	TS_INSPECT_MAX_TYPE_TEXT_LENGTH,
-} from "@/config/tools/TsInspect/TsInspect-config";
+} from "@config/TsInspect-config.js";
+
+import type {
+	SourceFile,
+	Symbol,
+	Type,
+} from "ts-morph";
 
 /**
  * Convert an absolute path into a repository-relative POSIX-style path.
  *
- * @param {string} absolutePath - The absolute file path to normalize.
- * @param {string} rootDir - The repository root directory (absolute).
+ * @param {GetRepoRelativePathParams} params - The absolute path and repository root.
  * @returns {string} The repository-relative path with POSIX separators.
  */
 function getRepoRelativePath(
-	absolutePath: string,
-	rootDir: string,
+	params: GetRepoRelativePathParams,
 ): string {
+	const {
+		absolutePath,
+		rootDir,
+	}: GetRepoRelativePathParams = params;
+
 	const relativePath: string = relative(
 		rootDir,
 		absolutePath,
@@ -44,14 +54,17 @@ function getRepoRelativePath(
 /**
  * Get the 1-based line and column of a position within a source file.
  *
- * @param {SourceFile} sourceFile - The source file containing the position.
- * @param {number} position - The 0-based character position.
+ * @param {GetLocationFromPositionParams} params - The source file and the 0-based character position.
  * @returns {TsInspectLocation} The 1-based line and column location.
  */
 function getLocationFromPosition(
-	sourceFile: SourceFile,
-	position: number,
+	params: GetLocationFromPositionParams,
 ): TsInspectLocation {
+	const {
+		sourceFile,
+		position,
+	}: GetLocationFromPositionParams = params;
+
 	const lineAndColumn: {
 		line: number;
 		column: number;
@@ -71,23 +84,30 @@ function getLocationFromPosition(
 /**
  * Build a repository-relative location DTO for a node.
  *
- * @param {Node} node - The node whose start location is captured.
- * @param {string} rootDir - The repository root directory.
+ * @param {GetNodeLocationParams} params - The node and the repository root.
  * @returns {TsInspectLocation} The repository-relative 1-based location.
  */
 function getNodeLocation(
-	node: Node,
-	rootDir: string,
+	params: GetNodeLocationParams,
 ): TsInspectLocation {
+	const {
+		node,
+		rootDir,
+	}: GetNodeLocationParams = params;
+
 	const sourceFile: SourceFile = node.getSourceFile();
 	const startPosition: number = node.getStart();
 	const location: TsInspectLocation = getLocationFromPosition(
-		sourceFile,
-		startPosition,
+		{
+			sourceFile,
+			position: startPosition,
+		},
 	);
 	location.file = getRepoRelativePath(
-		location.file,
-		rootDir,
+		{
+			absolutePath: location.file,
+			rootDir,
+		},
 	);
 
 	return location;
@@ -96,19 +116,24 @@ function getNodeLocation(
 /**
  * Build a declaration-info DTO for a declaration node.
  *
- * @param {Node} declaration - The declaration node.
- * @param {string} rootDir - The repository root directory.
+ * @param {GetDeclarationInfoParams} params - The declaration node and the repository root.
  * @returns {TsInspectDeclarationInfo} Kind, repository-relative location, and external flag.
  */
 function getDeclarationInfo(
-	declaration: Node,
-	rootDir: string,
+	params: GetDeclarationInfoParams,
 ): TsInspectDeclarationInfo {
+	const {
+		declaration,
+		rootDir,
+	}: GetDeclarationInfoParams = params;
+
 	const sourceFile: SourceFile = declaration.getSourceFile();
 	const external: boolean = sourceFile.isInNodeModules();
 	const location: TsInspectLocation = getNodeLocation(
-		declaration,
-		rootDir,
+		{
+			node: declaration,
+			rootDir,
+		},
 	);
 
 	const declarationInfo: TsInspectDeclarationInfo = {
@@ -123,14 +148,17 @@ function getDeclarationInfo(
 /**
  * Bound a text value to a maximum length, reporting whether truncation occurred.
  *
- * @param {string} text - The text to bound.
- * @param {number} maxLength - The maximum number of characters to keep.
+ * @param {BoundTextParams} params - The text and the maximum length to keep.
  * @returns {TsInspectTypeText} The bounded text plus a truncation flag.
  */
 function boundText(
-	text: string,
-	maxLength: number,
+	params: BoundTextParams,
 ): TsInspectTypeText {
+	const {
+		text,
+		maxLength,
+	}: BoundTextParams = params;
+
 	const isTooLong: boolean = text.length > maxLength;
 
 	let bounded: string = text;
@@ -157,10 +185,14 @@ function boundText(
 function boundNodeText(
 	text: string,
 ): TsInspectTypeText {
-	return boundText(
-		text,
-		TS_INSPECT_MAX_TEXT_LENGTH,
+	const bounded: TsInspectTypeText = boundText(
+		{
+			text,
+			maxLength: TS_INSPECT_MAX_TEXT_LENGTH,
+		},
 	);
+
+	return bounded;
 }
 
 /**
@@ -172,24 +204,31 @@ function boundNodeText(
 function boundTypeText(
 	text: string,
 ): TsInspectTypeText {
-	return boundText(
-		text,
-		TS_INSPECT_MAX_TYPE_TEXT_LENGTH,
+	const bounded: TsInspectTypeText = boundText(
+		{
+			text,
+			maxLength: TS_INSPECT_MAX_TYPE_TEXT_LENGTH,
+		},
 	);
+
+	return bounded;
 }
 
 /**
  * Render a semantic `Type` as bounded text using the node's own context so
  * names resolve correctly.
  *
- * @param {Type} type - The semantic type to render.
- * @param {Node} contextNode - The node that owns the type (qualification context).
+ * @param {RenderTypeTextParams} params - The semantic type and its owning context node.
  * @returns {TsInspectTypeText} The bounded type text plus a truncation flag.
  */
 function renderTypeText(
-	type: Type,
-	contextNode: Node,
+	params: RenderTypeTextParams,
 ): TsInspectTypeText {
+	const {
+		type,
+		contextNode,
+	}: RenderTypeTextParams = params;
+
 	const text: string = type.getText(
 		contextNode,
 	);
@@ -201,6 +240,158 @@ function renderTypeText(
 }
 
 /**
+ * Classify a type as a primitive kind using its `is*` predicate flags.
+ *
+ * @param {Type} type - The type to classify.
+ * @returns {string | undefined} The primitive kind label, or undefined when not a primitive.
+ */
+function describePrimitiveKind(
+	type: Type,
+): string | undefined {
+	let kind: string | undefined;
+
+	if (
+		type.isBoolean() === true
+	) {
+		kind = "boolean";
+	} else if (
+		type.isString() === true
+	) {
+		kind = "string";
+	} else if (
+		type.isNumber() === true
+	) {
+		kind = "number";
+	} else if (
+		type.isBigInt() === true
+	) {
+		kind = "bigint";
+	} else if (
+		type.isUndefined() === true
+	) {
+		kind = "undefined";
+	} else if (
+		type.isNull() === true
+	) {
+		kind = "null";
+	} else if (
+		type.isVoid() === true
+	) {
+		kind = "void";
+	} else if (
+		type.isNever() === true
+	) {
+		kind = "never";
+	} else if (
+		type.isUnknown() === true
+	) {
+		kind = "unknown";
+	} else if (
+		type.isAny() === true
+	) {
+		kind = "any";
+	} else {
+		kind = undefined;
+	}
+
+	return kind;
+}
+
+/**
+ * Classify a type as a composite or reference kind.
+ *
+ * @param {Type} type - The type to classify.
+ * @returns {string | undefined} The composite kind label, or undefined when not composite.
+ */
+function describeCompositeKind(
+	type: Type,
+): string | undefined {
+	let kind: string | undefined;
+
+	if (
+		type.isUnion() === true
+	) {
+		kind = "union";
+	} else if (
+		type.isIntersection() === true
+	) {
+		kind = "intersection";
+	} else if (
+		type.isObject() === true
+	) {
+		kind = "object";
+	} else if (
+		type.isInterface() === true
+	) {
+		kind = "interface";
+	} else if (
+		type.isClass() === true
+	) {
+		kind = "class";
+	} else if (
+		type.isEnum() === true
+	) {
+		kind = "enum";
+	} else if (
+		type.isTuple() === true
+	) {
+		kind = "tuple";
+	} else if (
+		type.isArray() === true
+	) {
+		kind = "array";
+	} else if (
+		type.isLiteral() === true
+	) {
+		kind = "literal";
+	} else {
+		kind = undefined;
+	}
+
+	return kind;
+}
+
+/**
+ * Classify a type as a structural kind using its `is*` predicate flags.
+ *
+ * @param {Type} type - The type to classify.
+ * @returns {string | undefined} The structural kind label, or undefined when not structural.
+ */
+function describeStructuralKind(
+	type: Type,
+): string | undefined {
+	const compositeKind: string | undefined = describeCompositeKind(
+		type,
+	);
+
+	if (
+		compositeKind !== undefined
+	) {
+		return compositeKind;
+	}
+
+	let kind: string | undefined;
+
+	if (
+		type.isTypeParameter() === true
+	) {
+		kind = "typeParameter";
+	} else if (
+		type.isTemplateLiteral() === true
+	) {
+		kind = "templateLiteral";
+	} else if (
+		type.isAnonymous() === true
+	) {
+		kind = "anonymous";
+	} else {
+		kind = undefined;
+	}
+
+	return kind;
+}
+
+/**
  * Describe the semantic kind of a type using its `is*` predicate flags.
  *
  * @param {Type} type - The type to classify.
@@ -209,139 +400,29 @@ function renderTypeText(
 function describeTypeKind(
 	type: Type,
 ): string {
-	if (
-		type.isUnion() === true
-	) {
-		return "union";
-	}
+	const structuralKind: string | undefined = describeStructuralKind(
+		type,
+	);
 
 	if (
-		type.isIntersection() === true
+		structuralKind !== undefined
 	) {
-		return "intersection";
+		return structuralKind;
 	}
+
+	const primitiveKind: string | undefined = describePrimitiveKind(
+		type,
+	);
 
 	if (
-		type.isObject() === true
+		primitiveKind !== undefined
 	) {
-		return "object";
+		return primitiveKind;
 	}
 
-	if (
-		type.isInterface() === true
-	) {
-		return "interface";
-	}
+	const fallbackKind: string = "other";
 
-	if (
-		type.isClass() === true
-	) {
-		return "class";
-	}
-
-	if (
-		type.isEnum() === true
-	) {
-		return "enum";
-	}
-
-	if (
-		type.isTuple() === true
-	) {
-		return "tuple";
-	}
-
-	if (
-		type.isArray() === true
-	) {
-		return "array";
-	}
-
-	if (
-		type.isLiteral() === true
-	) {
-		return "literal";
-	}
-
-	if (
-		type.isBoolean() === true
-	) {
-		return "boolean";
-	}
-
-	if (
-		type.isString() === true
-	) {
-		return "string";
-	}
-
-	if (
-		type.isNumber() === true
-	) {
-		return "number";
-	}
-
-	if (
-		type.isBigInt() === true
-	) {
-		return "bigint";
-	}
-
-	if (
-		type.isUndefined() === true
-	) {
-		return "undefined";
-	}
-
-	if (
-		type.isNull() === true
-	) {
-		return "null";
-	}
-
-	if (
-		type.isVoid() === true
-	) {
-		return "void";
-	}
-
-	if (
-		type.isNever() === true
-	) {
-		return "never";
-	}
-
-	if (
-		type.isUnknown() === true
-	) {
-		return "unknown";
-	}
-
-	if (
-		type.isAny() === true
-	) {
-		return "any";
-	}
-
-	if (
-		type.isTypeParameter() === true
-	) {
-		return "typeParameter";
-	}
-
-	if (
-		type.isTemplateLiteral() === true
-	) {
-		return "templateLiteral";
-	}
-
-	if (
-		type.isAnonymous() === true
-	) {
-		return "anonymous";
-	}
-
-	return "other";
+	return fallbackKind;
 }
 
 /**
@@ -353,12 +434,13 @@ function describeTypeKind(
 function getTypeAliasName(
 	type: Type,
 ): string | undefined {
-	const aliasSymbol = type.getAliasSymbol();
+	const aliasSymbol: Symbol | undefined = type.getAliasSymbol();
 
 	if (
 		aliasSymbol === undefined
 	) {
-		return undefined;
+		const noAlias: undefined = undefined;
+		return noAlias;
 	}
 
 	const aliasName: string = aliasSymbol.getName();
@@ -368,18 +450,23 @@ function getTypeAliasName(
 /**
  * Bound a source file's path to a repository-relative POSIX path.
  *
- * @param {SourceFile} sourceFile - The source file whose path is normalized.
- * @param {string} rootDir - The repository root directory.
+ * @param {GetRepoRelativeSourcePathParams} params - The source file and the repository root.
  * @returns {string} The repository-relative POSIX path.
  */
 function getRepoRelativeSourcePath(
-	sourceFile: SourceFile,
-	rootDir: string,
+	params: GetRepoRelativeSourcePathParams,
 ): string {
+	const {
+		sourceFile,
+		rootDir,
+	}: GetRepoRelativeSourcePathParams = params;
+
 	const filePath: string = sourceFile.getFilePath();
 	const repoRelative: string = getRepoRelativePath(
-		filePath,
-		rootDir,
+		{
+			absolutePath: filePath,
+			rootDir,
+		},
 	);
 
 	return repoRelative;

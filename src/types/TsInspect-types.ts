@@ -1,6 +1,15 @@
 import type {
+	ExportSpecifier,
+	FunctionDeclaration,
+	ImportDeclaration,
+	ImportSpecifier,
 	Node,
+	ParameterDeclaration,
 	Project,
+	Signature,
+	SourceFile,
+	Symbol,
+	Type,
 } from "ts-morph";
 
 /**
@@ -228,6 +237,17 @@ export interface TsInspectReturnResult {
 }
 
 /**
+ * Intermediate DTO describing a function's resolved return type.
+ */
+export interface TsInspectReturnInfo {
+	display: TsInspectTypeText;
+	resolved: TsInspectTypeText;
+	async: boolean;
+	promise: boolean;
+	promisePayload: TsInspectTypeText | undefined;
+}
+
+/**
  * Result of the `properties` command.
  */
 export interface TsInspectPropertiesResult {
@@ -254,7 +274,7 @@ export interface TsInspectTypeResult {
  * Result of the `signature` command.
  */
 export interface TsInspectSignatureResult {
-	symbol: string;
+	symbol: string | undefined;
 	kind: string;
 	location: TsInspectLocation | undefined;
 	callSignatures: TsInspectSignatureDescription[];
@@ -299,6 +319,14 @@ export interface TsInspectImportsResult {
  */
 export interface TsInspectExportsResult {
 	file: string;
+	exports: TsInspectExportDescription[];
+	defaultExport: string | undefined;
+}
+
+/**
+ * Intermediate DTO of the exports inspection, without the file field.
+ */
+export interface TsInspectExportsInfo {
 	exports: TsInspectExportDescription[];
 	defaultExport: string | undefined;
 }
@@ -402,6 +430,465 @@ export type TsInspectSymbolResolution =
 	| TsInspectSymbolResolutionSingle
 	| TsInspectSymbolResolutionEmpty
 	| TsInspectSymbolResolutionAmbiguous;
+
+/**
+ * Parameters for building a signature description.
+ */
+export interface BuildSignatureDescriptionParams {
+	signature: Signature;
+	contextNode: Node;
+	rootDir: string;
+}
+
+/**
+ * Parameters for inspecting call or construct signatures of a type.
+ */
+export interface InspectSignaturesParams {
+	type: Type;
+	contextNode: Node;
+	rootDir: string;
+}
+
+/**
+ * Parameters for building a property description.
+ */
+export interface BuildPropertyDescriptionParams {
+	propertySymbol: Symbol;
+	contextNode: Node;
+	rootDir: string;
+}
+
+/**
+ * Parameters for building the location of a property symbol.
+ */
+export interface BuildPropertyLocationParams {
+	propertySymbol: Symbol;
+	rootDir: string;
+}
+
+/**
+ * Parameters for inspecting the properties of a type.
+ */
+export interface InspectPropertiesParams {
+	type: Type;
+	contextNode: Node;
+	rootDir: string;
+}
+
+/**
+ * Parameters for inspecting union members of a type.
+ */
+export interface InspectUnionMembersParams {
+	type: Type;
+	contextNode: Node;
+	rootDir: string;
+}
+
+/**
+ * Parameters for rendering a type as bounded text.
+ */
+export interface RenderTypeTextParams {
+	type: Type;
+	contextNode: Node;
+}
+
+/**
+ * Parameters for getting a node's repository-relative location.
+ */
+export interface GetNodeLocationParams {
+	node: Node;
+	rootDir: string;
+}
+
+/**
+ * Parameters for converting a position to a line and column location.
+ */
+export interface GetLocationFromPositionParams {
+	sourceFile: SourceFile;
+	position: number;
+}
+
+/**
+ * Parameters for converting a source file's path to a repo-relative path.
+ */
+export interface GetRepoRelativeSourcePathParams {
+	sourceFile: SourceFile;
+	rootDir: string;
+}
+
+/**
+ * Parameters for getting declaration info for a node.
+ */
+export interface GetDeclarationInfoParams {
+	declaration: Node;
+	rootDir: string;
+}
+
+/**
+ * Parameters for converting an absolute path to a repo-relative path.
+ */
+export interface GetRepoRelativePathParams {
+	absolutePath: string;
+	rootDir: string;
+}
+
+/**
+ * Parameters for bounding a text value.
+ */
+export interface BoundTextParams {
+	text: string;
+	maxLength: number;
+}
+
+/**
+ * Parameters for getting the type text of a parameter declaration.
+ */
+export interface GetParameterTypeTextParams {
+	parameter: ParameterDeclaration;
+	contextNode: Node;
+}
+
+/**
+ * Parameters for building a signature parameter description.
+ */
+export interface BuildSignatureParameterParams {
+	parameter: ParameterDeclaration;
+	contextNode: Node;
+}
+
+/**
+ * Parameters for inspecting a function's parameters.
+ */
+export interface InspectFunctionParametersParams {
+	functionDeclaration: FunctionDeclaration;
+	rootDir: string;
+}
+
+/**
+ * Parameters for building a parameter description.
+ */
+export interface BuildParameterDescriptionParams {
+	parameter: ParameterDeclaration;
+	rootDir: string;
+}
+
+/**
+ * Parameters for inspecting the return type of a function.
+ */
+export interface InspectReturnTypeParams {
+	functionDeclaration: FunctionDeclaration;
+}
+
+/**
+ * Parameters for getting a promise payload type.
+ */
+export interface GetPromisePayloadParams {
+	type: Type;
+	functionDeclaration: FunctionDeclaration;
+}
+
+/**
+ * Parameters for resolving a source file path.
+ */
+export interface ResolveFilePathParams {
+	filePath: string;
+	rootDir: string;
+}
+
+/**
+ * Parameters for converting a 1-based location to a 0-based position.
+ */
+export interface PositionFromLineAndColumnParams {
+	sourceFile: SourceFile;
+	location: TsInspectParsedLocation;
+}
+
+/**
+ * Parameters for loading a source file into the project.
+ */
+export interface LoadSourceFileParams {
+	project: Project;
+	absolutePath: string;
+}
+
+/**
+ * Parameters for resolving a `file:line:column` argument to a node.
+ */
+export interface ResolveLocationParams {
+	project: Project;
+	argument: string;
+	rootDir: string;
+}
+
+/**
+ * Parameters for resolving a file path argument to a source file.
+ */
+export interface ResolveFileSourceParams {
+	project: Project;
+	argument: string;
+	rootDir: string;
+}
+
+/**
+ * Parameters for collecting matching declarations in a source file.
+ */
+export interface CollectMatchingDeclarationsParams {
+	sourceFile: SourceFile;
+	name: string;
+}
+
+/**
+ * Parameters for building ambiguity candidates.
+ */
+export interface BuildCandidatesParams {
+	declarations: Node[];
+	name: string;
+	rootDir: string;
+}
+
+/**
+ * Parameters for resolving a bare symbol name.
+ */
+export interface ResolveTsInspectSymbolParams {
+	project: Project;
+	name: string;
+	rootDir: string;
+}
+
+/**
+ * Parameters for inspecting a location snapshot.
+ */
+export interface InspectLocationParams {
+	node: Node;
+	rootDir: string;
+}
+
+/**
+ * Parameters for building a location snapshot type description.
+ */
+export interface BuildLocationTypeDescriptionParams {
+	type: Type;
+	node: Node;
+}
+
+/**
+ * Parameters for building the definitions list of a node's symbol.
+ */
+export interface BuildLocationDefinitionsParams {
+	symbol: Symbol;
+	rootDir: string;
+}
+
+/**
+ * Parameters for building the call-signature or properties snapshot.
+ */
+export interface BuildLocationSignaturesParams {
+	type: Type;
+	node: Node;
+	rootDir: string;
+}
+
+/**
+ * Parameters for building the full type snapshot of a location node.
+ */
+export interface BuildLocationSnapshotParams {
+	node: Node;
+	type: Type;
+	rootDir: string;
+}
+
+/**
+ * The type-derived portion of a location snapshot.
+ */
+export interface TsInspectLocationSnapshot {
+	typeDescription: TsInspectTypeDescription;
+	callSignatures: TsInspectSignatureDescription[] | undefined;
+	properties: TsInspectPropertyDescription[] | undefined;
+}
+
+/**
+ * Parameters for finding the enclosing declaration of a node.
+ */
+export interface FindEnclosingDeclarationParams {
+	node: Node;
+	rootDir: string;
+}
+
+/**
+ * Parameters for building a type description.
+ */
+export interface BuildTypeDescriptionParams {
+	type: Type;
+	contextNode: Node;
+}
+
+/**
+ * Parameters for building an export description.
+ */
+export interface BuildExportDescriptionParams {
+	specifier: ExportSpecifier;
+	fileText: string;
+	rootDir: string;
+}
+
+/**
+ * Parameters for building the location of an export specifier's target.
+ */
+export interface BuildSpecifierLocationParams {
+	specifier: ExportSpecifier;
+	rootDir: string;
+}
+
+/**
+ * Parameters for collecting export specifiers matching a name.
+ */
+export interface CollectMatchingExportSpecifiersParams {
+	sourceFile: SourceFile;
+	exportName: string;
+}
+
+/**
+ * Parameters for determining whether an export is a value or type.
+ */
+export interface DetermineValueOrTypeParams {
+	exportName: string;
+	fileText: string;
+}
+
+/**
+ * Parameters for inspecting a source file's exports.
+ */
+export interface InspectExportsParams {
+	sourceFile: SourceFile;
+	rootDir: string;
+}
+
+/**
+ * Parameters for building a named-import description.
+ */
+export interface BuildNamedImportDescriptionParams {
+	specifier: ImportSpecifier;
+}
+
+/**
+ * Parameters for building an import description.
+ */
+export interface BuildImportDescriptionParams {
+	importDeclaration: ImportDeclaration;
+	rootDir: string;
+}
+
+/**
+ * Parameters for inspecting a source file's imports.
+ */
+export interface InspectImportsParams {
+	sourceFile: SourceFile;
+	rootDir: string;
+}
+
+/**
+ * Parameters for inspecting a symbol's declarations.
+ */
+export interface InspectDefinitionsParams {
+	symbol: Symbol;
+	rootDir: string;
+}
+
+/**
+ * Parameters for building the query DTO from a command argument.
+ */
+export interface BuildQueryParams {
+	command: TsInspectCommand;
+	argument: string;
+}
+
+/**
+ * Parameters for resolving a bare symbol to a single declaration.
+ */
+export interface ResolveSingleSymbolParams {
+	projectContext: TsInspectProjectContext;
+	name: string;
+}
+
+/**
+ * Parameters for running a symbol-mode command.
+ */
+export interface RunSymbolCommandParams {
+	argument: string;
+	projectContext: TsInspectProjectContext;
+}
+
+/**
+ * Parameters for running a location-mode command.
+ */
+export interface RunLocationCommandParams {
+	argument: string;
+	projectContext: TsInspectProjectContext;
+}
+
+/**
+ * Parameters for dispatching a parsed command to its inspection function.
+ */
+export interface DispatchCommandParams {
+	parsed: TsInspectParsedArguments;
+	projectContext: TsInspectProjectContext;
+}
+
+/**
+ * Parameters for building the intersection member texts of a type.
+ */
+export interface BuildIntersectionMembersParams {
+	type: Type;
+	declaration: Node;
+}
+
+/**
+ * Parameters for building the success envelope.
+ */
+export interface BuildSuccessEnvelopeParams {
+	parsed: TsInspectParsedArguments;
+	result: TsInspectCommandResult;
+}
+
+/**
+ * Parameters for building the failure envelope.
+ */
+export interface BuildFailureEnvelopeParams {
+	parsed: TsInspectParsedArguments;
+	error: TsInspectCommandError;
+	candidates: TsInspectSymbolCandidate[] | undefined;
+}
+
+/**
+ * Parameters for building the fallback parsed arguments.
+ */
+export interface BuildFallbackParsedArgumentsParams {
+	argv: string[];
+}
+
+/**
+ * Parameters for building the failure result at the CLI boundary.
+ */
+export interface BuildFailureResultParams {
+	caughtError: unknown;
+	argv: string[];
+	parsed: TsInspectParsedArguments | undefined;
+}
+/**
+ * A node resolved from a `file:line:column` argument.
+ */
+export interface ResolvedLocation {
+	node: Node;
+	sourceFile: SourceFile;
+	location: TsInspectParsedLocation;
+}
+
+/**
+ * A source file resolved from a file-path argument.
+ */
+export interface ResolvedFileSource {
+	sourceFile: SourceFile;
+}
 
 /**
  * A loaded ts-morph project plus the repository root it was resolved from.

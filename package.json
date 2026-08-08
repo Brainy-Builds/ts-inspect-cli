@@ -12,38 +12,52 @@
     "main": "./dist/index.js",
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",
+    "bin": {
+        "ts-inspect": "./dist/ts-inspect.js"
+    },
     "exports": {
         ".": {
             "types": "./dist/index.d.ts",
             "import": "./dist/index.js"
+        },
+        "./ts-inspect": {
+            "types": "./dist/ts-inspect.d.ts",
+            "import": "./dist/ts-inspect.js"
         }
     },
     "files": [
-        "dist",
-        "src",
-        "package.json"
+        "dist"
     ],
-    "peerDependencies": {
-        "@typescript-eslint/utils": "^8.65.0",
-        "eslint": ">=10.0.0",
-        "typescript": "^6.0.0"
-    },
     "engines": {
         "node": ">=20.19.0"
     },
     "scripts": {
-        "lint:fix": "eslint . --fix"
+        "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+        "prepublishOnly": "npm run build",
+        "typecheck": "tsc --noEmit",
+        "lint:fix": "eslint . --fix",
+        "scip:index": "scip-typescript index --output tools/scip/index.scip",
+        "scip:stats": "tools/scip/scip stats --from tools/scip/index.scip",
+        "scip:json": "tools/scip/scip print --json tools/scip/index.scip",
+        "scip:convert": "tools/scip/scip expt-convert --output tools/scip/scip.db tools/scip/index.scip",
+        "scip:snapshot": "tools/scip/scip snapshot --from tools/scip/index.scip --to tools/scip/scip-snapshot --strict=false",
+        "ts-inspect": "tsx src/ts-inspect.ts"
+    },
+    "dependencies": {
+        "ts-morph": "^28.0.0"
     },
     "devDependencies": {
         "@eslint/eslintrc": "^3.3.0",
         "@eslint/js": "^10.0.0",
+        "@sourcegraph/scip-typescript": "^0.4.0",
+        "@types/node": "^24.0.0",
         "@typescript-eslint/parser": "^8.66.0",
         "eslint": "^10.8.0",
         "eslint-import-resolver-typescript": "^4.4.5",
         "eslint-plugin-auto-inferred-types": "^0.1.1",
         "eslint-plugin-import-x": "^4.17.1",
         "globals": "^17.9.0",
-        "ts-morph": "^28.0.0",
+        "tsc-alias": "^1.9.1",
         "tsx": "^4.23.0",
         "typescript": "^6.0.3",
         "typescript-eslint": "^8.65.0"
