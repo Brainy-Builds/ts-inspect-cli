@@ -6,16 +6,16 @@ import {
 import type {
 	GetDeclarationInfoParams,
 	TsInspectDeclarationInfo,
-} from "@types-internal/definition-types.js";
+} from "@types-internal/definition-types";
 import type {
 	GetLocationFromPositionParams,
 	GetNodeLocationParams,
 	GetRepoRelativePathParams,
 	GetRepoRelativeSourcePathParams,
-} from "@types-internal/location-types.js";
+} from "@types-internal/location-types";
 import type {
 	TsInspectLocation,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 
 import type {
 	SourceFile,

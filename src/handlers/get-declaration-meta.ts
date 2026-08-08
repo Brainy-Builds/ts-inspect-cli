@@ -1,6 +1,6 @@
 import {
 	TsInspectCommandError,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 
 import type {
 	Node,

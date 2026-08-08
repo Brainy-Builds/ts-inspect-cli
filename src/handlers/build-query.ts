@@ -1,9 +1,9 @@
 import type {
 	BuildQueryParams,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import type {
 	TsInspectQuery,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 
 /**
  * Convert the raw command argument into a typed query DTO.

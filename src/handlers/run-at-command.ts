@@ -1,26 +1,26 @@
 import type {
 	TsInspectCommandResult,
-} from "@types-internal/command-result-types.js";
+} from "@types-internal/command-result-types";
 import {
 	TsInspectCommandError,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import type {
 	RunLocationCommandParams,
-} from "@types-internal/handler-params-types.js";
+} from "@types-internal/handler-params-types";
 import type {
 	TsInspectAtResult,
-} from "@types-internal/location-types.js";
+} from "@types-internal/location-types";
 import type {
 	ResolvedLocation,
 	TsInspectProjectContext,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 
 import {
 	inspectLocation,
-} from "@inspectors/inspect-location.js";
+} from "@inspectors/inspect-location";
 import {
 	resolveLocation,
-} from "@resolvers/resolve-location.js";
+} from "@resolvers/resolve-location";
 
 /**
  * Run the `at` command.

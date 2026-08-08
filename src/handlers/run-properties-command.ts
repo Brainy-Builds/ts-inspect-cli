@@ -1,40 +1,40 @@
 import type {
 	TsInspectCommandResult,
-} from "@types-internal/command-result-types.js";
+} from "@types-internal/command-result-types";
 import type {
 	RunSymbolCommandParams,
-} from "@types-internal/handler-params-types.js";
+} from "@types-internal/handler-params-types";
 import type {
 	TsInspectPropertiesResult,
 	TsInspectPropertyDescription,
 	TsInspectUnionMemberDescription,
-} from "@types-internal/property-types.js";
+} from "@types-internal/property-types";
 import type {
 	TsInspectProjectContext,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 import type {
 	BuildIntersectionMembersParams,
 	TsInspectTypeDescription,
 	TsInspectTypeText,
-} from "@types-internal/type-description-types.js";
+} from "@types-internal/type-description-types";
 
 import {
 	getSymbolOfDeclaration,
 	getTypeOfDeclaration,
-} from "@handlers/get-declaration-meta.js";
+} from "@handlers/get-declaration-meta";
 import {
 	resolveSingleSymbol,
-} from "@handlers/resolve-single-symbol.js";
+} from "@handlers/resolve-single-symbol";
 import {
 	boundTypeText,
-} from "@helpers/text-bounding.js";
+} from "@helpers/text-bounding";
 import {
 	inspectProperties,
 	inspectUnionMembers,
-} from "@inspectors/inspect-properties.js";
+} from "@inspectors/inspect-properties";
 import {
 	buildTypeDescription,
-} from "@inspectors/inspect-type.js";
+} from "@inspectors/inspect-type";
 
 import type {
 	Node,

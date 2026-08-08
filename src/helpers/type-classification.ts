@@ -1,11 +1,11 @@
 import type {
 	RenderTypeTextParams,
 	TsInspectTypeText,
-} from "@types-internal/type-description-types.js";
+} from "@types-internal/type-description-types";
 
 import {
 	boundTypeText,
-} from "@helpers/text-bounding.js";
+} from "@helpers/text-bounding";
 
 import type {
 	Symbol,

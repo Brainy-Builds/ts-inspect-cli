@@ -1,29 +1,29 @@
 
 import {
 	TsInspectCommandError,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import type {
 	TsInspectCommand,
 	TsInspectParsedArguments,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import type {
 	TsInspectErrorCode,
-} from "@types-internal/error-code-types.js";
+} from "@types-internal/error-code-types";
 import type {
 	BuildFailureEnvelopeParams,
 	BuildFailureResultParams,
 	BuildFallbackParsedArgumentsParams,
 	BuildSuccessEnvelopeParams,
 	TsInspectResult,
-} from "@types-internal/result-types.js";
+} from "@types-internal/result-types";
 
 import {
 	TS_INSPECT_COMMANDS,
-} from "@config/TsInspect-config.js";
+} from "@config/TsInspect-config";
 
 import {
 	buildQuery,
-} from "@handlers/build-query.js";
+} from "@handlers/build-query";
 
 /**
  * Wrap a command result in the success envelope.

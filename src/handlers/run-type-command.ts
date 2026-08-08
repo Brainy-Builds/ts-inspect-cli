@@ -1,41 +1,41 @@
 import type {
 	TsInspectCommandResult,
-} from "@types-internal/command-result-types.js";
+} from "@types-internal/command-result-types";
 import {
 	TsInspectCommandError,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import type {
 	RunLocationCommandParams,
 	RunSymbolCommandParams,
-} from "@types-internal/handler-params-types.js";
+} from "@types-internal/handler-params-types";
 import type {
 	ResolvedLocation,
 	TsInspectProjectContext,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 import type {
 	TsInspectTypeDescription,
 	TsInspectTypeResult,
-} from "@types-internal/type-description-types.js";
+} from "@types-internal/type-description-types";
 
 import {
 	getSymbolOfDeclaration,
 	getTypeOfDeclaration,
-} from "@handlers/get-declaration-meta.js";
+} from "@handlers/get-declaration-meta";
 import {
 	resolveSingleSymbol,
-} from "@handlers/resolve-single-symbol.js";
+} from "@handlers/resolve-single-symbol";
 import {
 	getNodeLocation,
-} from "@helpers/node-location.js";
+} from "@helpers/node-location";
 import {
 	boundNodeText,
-} from "@helpers/text-bounding.js";
+} from "@helpers/text-bounding";
 import {
 	buildTypeDescription,
-} from "@inspectors/inspect-type.js";
+} from "@inspectors/inspect-type";
 import {
 	resolveLocation,
-} from "@resolvers/resolve-location.js";
+} from "@resolvers/resolve-location";
 
 import type {
 	Node,

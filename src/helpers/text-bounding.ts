@@ -1,12 +1,12 @@
 import type {
 	BoundTextParams,
 	TsInspectTypeText,
-} from "@types-internal/type-description-types.js";
+} from "@types-internal/type-description-types";
 
 import {
 	TS_INSPECT_MAX_TEXT_LENGTH,
 	TS_INSPECT_MAX_TYPE_TEXT_LENGTH,
-} from "@config/TsInspect-config.js";
+} from "@config/TsInspect-config";
 
 /**
  * Bound a text value using the default node-text limit.

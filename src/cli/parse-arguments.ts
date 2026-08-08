@@ -6,14 +6,14 @@ import {
 import type {
 	TsInspectCommand,
 	TsInspectParsedArguments,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import {
 	TsInspectCommandError,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 
 import {
 	TS_INSPECT_COMMANDS,
-} from "@config/TsInspect-config.js";
+} from "@config/TsInspect-config";
 
 /**
  * Parse the CLI arguments into a validated command plus a single argument.

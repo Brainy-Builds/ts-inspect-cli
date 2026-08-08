@@ -4,24 +4,24 @@ import {
 
 import type {
 	TsInspectLocation,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 import type {
 	BuildSignatureDescriptionParams,
 	BuildSignatureParameterParams,
 	InspectSignaturesParams,
 	TsInspectSignatureDescription,
 	TsInspectSignatureParameterDescription,
-} from "@types-internal/signature-types.js";
+} from "@types-internal/signature-types";
 import type {
 	TsInspectTypeText,
-} from "@types-internal/type-description-types.js";
+} from "@types-internal/type-description-types";
 
 import {
 	getNodeLocation,
-} from "@helpers/node-location.js";
+} from "@helpers/node-location";
 import {
 	renderTypeText,
-} from "@helpers/type-classification.js";
+} from "@helpers/type-classification";
 
 import type {
 	ParameterDeclaration,

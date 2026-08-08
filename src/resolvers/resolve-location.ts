@@ -11,21 +11,21 @@ import type {
 	ResolvedFileSource,
 	ResolvedLocation,
 	TsInspectParsedLocation,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 import type {
 	ResolveFilePathParams,
 	LoadSourceFileParams,
 	PositionFromLineAndColumnParams,
 	ResolveFileSourceParams,
 	ResolveLocationParams,
-} from "@types-internal/resolver-params-types.js";
+} from "@types-internal/resolver-params-types";
 
 import {
 	TS_INSPECT_MAX_ANCESTOR_TRAVERSAL,
 	TS_INSPECT_MEANINGFUL_NODE_KINDS,
 	TS_INSPECT_SUPPORTED_EXTENSIONS,
 	TS_INSPECT_TRIVIAL_NODE_KINDS,
-} from "@config/TsInspect-config.js";
+} from "@config/TsInspect-config";
 
 import type {
 	Node,

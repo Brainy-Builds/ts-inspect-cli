@@ -1,11 +1,11 @@
 
 import type {
 	TsInspectLocation,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 import type {
 	TsInspectTypeDescription,
 	TsInspectTypeText,
-} from "@types-internal/type-description-types.js";
+} from "@types-internal/type-description-types";
 
 import type {
 	Node,

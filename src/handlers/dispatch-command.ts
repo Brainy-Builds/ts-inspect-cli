@@ -1,45 +1,45 @@
 import type {
 	TsInspectCommandResult,
-} from "@types-internal/command-result-types.js";
+} from "@types-internal/command-result-types";
 import {
 	TsInspectCommandError,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import type {
 	TsInspectParsedArguments,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import type {
 	DispatchCommandParams,
 	RunLocationCommandParams,
 	RunSymbolCommandParams,
-} from "@types-internal/handler-params-types.js";
+} from "@types-internal/handler-params-types";
 
 import {
 	runAtCommand,
-} from "@handlers/run-at-command.js";
+} from "@handlers/run-at-command";
 import {
 	runDefinitionCommand,
-} from "@handlers/run-definition-command.js";
+} from "@handlers/run-definition-command";
 import {
 	runExportsCommand,
-} from "@handlers/run-exports-command.js";
+} from "@handlers/run-exports-command";
 import {
 	runImportsCommand,
-} from "@handlers/run-imports-command.js";
+} from "@handlers/run-imports-command";
 import {
 	runParamsCommand,
-} from "@handlers/run-params-command.js";
+} from "@handlers/run-params-command";
 import {
 	runPropertiesCommand,
-} from "@handlers/run-properties-command.js";
+} from "@handlers/run-properties-command";
 import {
 	runReturnCommand,
-} from "@handlers/run-return-command.js";
+} from "@handlers/run-return-command";
 import {
 	runSignatureCommand,
-} from "@handlers/run-signature-command.js";
+} from "@handlers/run-signature-command";
 import {
 	runTypeCommand,
-} from "@handlers/run-type-command.js";
+} from "@handlers/run-type-command";
 
 /**
  * Dispatch a command to its inspection function.

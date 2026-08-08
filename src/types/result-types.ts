@@ -1,20 +1,20 @@
 import type {
 	TsInspectCommandResult,
-} from "@types-internal/command-result-types.js";
+} from "@types-internal/command-result-types";
 import type {
 	TsInspectCommand,
 	TsInspectCommandError,
 	TsInspectParsedArguments,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import type {
 	TsInspectErrorCode,
-} from "@types-internal/error-code-types.js";
+} from "@types-internal/error-code-types";
 import type {
 	TsInspectQuery,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 import type {
 	TsInspectSymbolCandidate,
-} from "@types-internal/symbol-types.js";
+} from "@types-internal/symbol-types";
 
 /**
  * Structured error payload of a failed inspection.

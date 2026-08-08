@@ -1,6 +1,6 @@
 import type {
 	TsInspectDeclarationInfo,
-} from "@types-internal/definition-types.js";
+} from "@types-internal/definition-types";
 
 import type {
 	Node,

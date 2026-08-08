@@ -1,6 +1,6 @@
 import type {
 	TsInspectLocation,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 
 import type {
 	Node,

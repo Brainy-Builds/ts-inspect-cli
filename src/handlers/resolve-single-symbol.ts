@@ -1,19 +1,19 @@
 import {
 	TsInspectCommandError,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import type {
 	ResolveSingleSymbolParams,
-} from "@types-internal/handler-params-types.js";
+} from "@types-internal/handler-params-types";
 import type {
 	TsInspectProjectContext,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 import type {
 	TsInspectSymbolResolution,
-} from "@types-internal/symbol-types.js";
+} from "@types-internal/symbol-types";
 
 import {
 	resolveTsInspectSymbol,
-} from "@resolvers/resolve-symbol.js";
+} from "@resolvers/resolve-symbol";
 
 import type {
 	Node,

@@ -1,30 +1,30 @@
 import type {
 	TsInspectCommandResult,
-} from "@types-internal/command-result-types.js";
+} from "@types-internal/command-result-types";
 import {
 	TsInspectCommandError,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import type {
 	TsInspectExportsInfo,
 	TsInspectExportsResult,
-} from "@types-internal/exports-types.js";
+} from "@types-internal/exports-types";
 import type {
 	RunLocationCommandParams,
-} from "@types-internal/handler-params-types.js";
+} from "@types-internal/handler-params-types";
 import type {
 	ResolvedFileSource,
 	TsInspectProjectContext,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 
 import {
 	getRepoRelativePath,
-} from "@helpers/node-location.js";
+} from "@helpers/node-location";
 import {
 	inspectExports,
-} from "@inspectors/inspect-exports.js";
+} from "@inspectors/inspect-exports";
 import {
 	resolveFileSource,
-} from "@resolvers/resolve-location.js";
+} from "@resolvers/resolve-location";
 
 /**
  * Run the `exports` command.

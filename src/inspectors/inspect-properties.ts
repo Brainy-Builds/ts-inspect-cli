@@ -9,24 +9,24 @@ import type {
 	InspectUnionMembersParams,
 	TsInspectPropertyDescription,
 	TsInspectUnionMemberDescription,
-} from "@types-internal/property-types.js";
+} from "@types-internal/property-types";
 import type {
 	TsInspectLocation,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 import type {
 	TsInspectTypeText,
-} from "@types-internal/type-description-types.js";
+} from "@types-internal/type-description-types";
 
 import {
 	TS_INSPECT_MAX_PROPERTY_EXPANSION_DEPTH,
-} from "@config/TsInspect-config.js";
+} from "@config/TsInspect-config";
 
 import {
 	getNodeLocation,
-} from "@helpers/node-location.js";
+} from "@helpers/node-location";
 import {
 	renderTypeText,
-} from "@helpers/type-classification.js";
+} from "@helpers/type-classification";
 
 import type {
 	Symbol as TsMorphSymbol,

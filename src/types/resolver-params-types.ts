@@ -1,6 +1,6 @@
 import type {
 	TsInspectParsedLocation,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 
 import type {
 	Project,

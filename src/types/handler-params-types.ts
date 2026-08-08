@@ -1,9 +1,9 @@
 import type {
 	TsInspectParsedArguments,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import type {
 	TsInspectProjectContext,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 
 /**
  * Parameters for resolving a bare symbol to a single declaration.

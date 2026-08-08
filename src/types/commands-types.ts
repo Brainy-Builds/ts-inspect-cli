@@ -1,9 +1,9 @@
 import type {
 	TsInspectErrorCode,
-} from "@types-internal/error-code-types.js";
+} from "@types-internal/error-code-types";
 import type {
 	TsInspectSymbolCandidate,
-} from "@types-internal/symbol-types.js";
+} from "@types-internal/symbol-types";
 
 
 /**

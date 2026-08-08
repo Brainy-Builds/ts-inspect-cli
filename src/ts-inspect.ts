@@ -10,11 +10,11 @@ import {
 import {
 	TS_INSPECT_EXIT_CODE_FAILURE,
 	TS_INSPECT_PROCESS_ARGV_TOKEN_OFFSET,
-} from "@config/TsInspect-config.js";
+} from "@config/TsInspect-config";
 
 import {
 	runCli,
-} from "@cli/run-cli.js";
+} from "@cli/run-cli";
 
 /**
  * Whether this module is the direct process entry point.

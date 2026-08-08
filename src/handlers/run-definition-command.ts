@@ -1,25 +1,25 @@
 import type {
 	TsInspectCommandResult,
-} from "@types-internal/command-result-types.js";
+} from "@types-internal/command-result-types";
 import type {
 	TsInspectDefinitionResult,
-} from "@types-internal/definition-types.js";
+} from "@types-internal/definition-types";
 import type {
 	RunSymbolCommandParams,
-} from "@types-internal/handler-params-types.js";
+} from "@types-internal/handler-params-types";
 import type {
 	TsInspectProjectContext,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 
 import {
 	getSymbolOfDeclaration,
-} from "@handlers/get-declaration-meta.js";
+} from "@handlers/get-declaration-meta";
 import {
 	resolveSingleSymbol,
-} from "@handlers/resolve-single-symbol.js";
+} from "@handlers/resolve-single-symbol";
 import {
 	inspectDefinitions,
-} from "@inspectors/inspect-definition.js";
+} from "@inspectors/inspect-definition";
 
 import type {
 	Node,

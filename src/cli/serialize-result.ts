@@ -1,10 +1,10 @@
 import type {
 	TsInspectResult,
-} from "@types-internal/result-types.js";
+} from "@types-internal/result-types";
 
 import {
 	TS_INSPECT_JSON_INDENTATION,
-} from "@config/TsInspect-config.js";
+} from "@config/TsInspect-config";
 
 
 /**

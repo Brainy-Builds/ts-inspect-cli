@@ -1,20 +1,20 @@
 
 import type {
 	TsInspectDeclarationInfo,
-} from "@types-internal/definition-types.js";
+} from "@types-internal/definition-types";
 import type {
 	TsInspectPropertyDescription,
-} from "@types-internal/property-types.js";
+} from "@types-internal/property-types";
 import type {
 	TsInspectLocation,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 import type {
 	TsInspectSignatureDescription,
-} from "@types-internal/signature-types.js";
+} from "@types-internal/signature-types";
 import type {
 	TsInspectTypeDescription,
 	TsInspectTypeText,
-} from "@types-internal/type-description-types.js";
+} from "@types-internal/type-description-types";
 
 import type {
 	Node,

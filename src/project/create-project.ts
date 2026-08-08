@@ -12,18 +12,18 @@ import {
 
 import type {
 	TsInspectProjectContext,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 
 import {
 	TS_INSPECT_TSCONFIG_PATH,
-} from "@config/TsInspect-config.js";
+} from "@config/TsInspect-config";
 
 /**
  * Walk upward from the current working directory until a directory containing
- * `package.json` is found, treating that directory as the repository root.
+ * `packageon` is found, treating that directory as the repository root.
  *
  * @returns {string} Absolute path of the repository root.
- * @throws {Error} When no directory containing `package.json` is found.
+ * @throws {Error} When no directory containing `packageon` is found.
  */
 function resolveRepositoryRoot(
 	startDir: string,
@@ -32,7 +32,7 @@ function resolveRepositoryRoot(
 	let packageJsonExists: boolean = existsSync(
 		join(
 			currentDir,
-			"package.json",
+			"packageon",
 		),
 	);
 
@@ -48,7 +48,7 @@ function resolveRepositoryRoot(
 			parentDir === currentDir
 		) {
 			const rootNotFoundError: Error = new Error(
-				"Could not locate the repository root (no package.json found in any parent directory).",
+				"Could not locate the repository root (no packageon found in any parent directory).",
 			);
 			throw rootNotFoundError;
 		}
@@ -57,7 +57,7 @@ function resolveRepositoryRoot(
 		packageJsonExists = existsSync(
 			join(
 				currentDir,
-				"package.json",
+				"packageon",
 			),
 		);
 	}

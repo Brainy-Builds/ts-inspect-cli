@@ -1,30 +1,30 @@
 import type {
 	TsInspectCommandResult,
-} from "@types-internal/command-result-types.js";
+} from "@types-internal/command-result-types";
 import type {
 	TsInspectParsedArguments,
-} from "@types-internal/commands-types.js";
+} from "@types-internal/commands-types";
 import type {
 	TsInspectProjectContext,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 import type {
 	TsInspectResult,
-} from "@types-internal/result-types.js";
+} from "@types-internal/result-types";
 
 import {
 	buildSuccessEnvelope,
 	buildFailureResult,
-} from "@handlers/build-envelopes.js";
+} from "@handlers/build-envelopes";
 import {
 	dispatchCommand,
-} from "@handlers/dispatch-command.js";
+} from "@handlers/dispatch-command";
 import {
 	createTsInspectProject,
-} from "@project/create-project.js";
+} from "@project/create-project";
 
 import {
 	parseTsInspectArguments,
-} from "./parse-arguments.js";
+} from "./parse-arguments";
 
 /**
  * Run the synchronous inspection pipeline and return the typed envelope.

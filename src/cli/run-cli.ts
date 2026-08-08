@@ -1,19 +1,19 @@
 import type {
 	TsInspectResult,
-} from "@types-internal/result-types.js";
+} from "@types-internal/result-types";
 
 import {
 	TS_INSPECT_EXIT_CODE_FAILURE,
 	TS_INSPECT_EXIT_CODE_SUCCESS,
 	TS_INSPECT_PROCESS_ARGV_TOKEN_OFFSET,
-} from "@config/TsInspect-config.js";
+} from "@config/TsInspect-config";
 
 import {
 	runTsInspect,
-} from "./run-ts-inspect.js";
+} from "./run-ts-inspect";
 import {
 	serializeTsInspectResult,
-} from "./serialize-result.js";
+} from "./serialize-result";
 
 /**
  * CLI entry: run the inspection, write the JSON envelope to stdout, and set

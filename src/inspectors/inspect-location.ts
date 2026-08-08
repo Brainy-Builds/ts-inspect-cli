@@ -4,7 +4,7 @@ import {
 
 import type {
 	TsInspectDeclarationInfo,
-} from "@types-internal/definition-types.js";
+} from "@types-internal/definition-types";
 import type {
 	BuildLocationDefinitionsParams,
 	BuildLocationSignaturesParams,
@@ -14,36 +14,36 @@ import type {
 	TsInspectAtResult,
 	TsInspectEnclosingDeclaration,
 	TsInspectLocationSnapshot,
-} from "@types-internal/location-types.js";
+} from "@types-internal/location-types";
 import type {
 	TsInspectPropertyDescription,
-} from "@types-internal/property-types.js";
+} from "@types-internal/property-types";
 import type {
 	TsInspectLocation,
-} from "@types-internal/query-types.js";
+} from "@types-internal/query-types";
 import type {
 	TsInspectSignatureDescription,
-} from "@types-internal/signature-types.js";
+} from "@types-internal/signature-types";
 import type {
 	BuildLocationTypeDescriptionParams,
 	TsInspectTypeDescription,
 	TsInspectTypeText,
-} from "@types-internal/type-description-types.js";
+} from "@types-internal/type-description-types";
 
 import {
 	getDeclarationInfo,
 	getNodeLocation,
 	getRepoRelativePath,
-} from "@helpers/node-location.js";
+} from "@helpers/node-location";
 import {
 	boundNodeText,
-} from "@helpers/text-bounding.js";
+} from "@helpers/text-bounding";
 import {
 	inspectProperties,
-} from "@inspectors/inspect-properties.js";
+} from "@inspectors/inspect-properties";
 import {
 	inspectCallSignatures,
-} from "@inspectors/inspect-signatures.js";
+} from "@inspectors/inspect-signatures";
 
 import type {
 	SourceFile,
