@@ -1,6 +1,6 @@
 ---
 alwaysApply: true
-description: Use SCIP (Semantic Code Intelligence Protocol) via the scip CLI to find symbol definitions, references, signatures, and audit Code Rules compliance without reading files.
+description: Use SCIP (Semantic Code Intelligence Protocol) via the scip CLI to find symbol definitions, references, signatures, and audit Code Rules compliance without reading files. Prefer SCIP over grep for any question that is about a symbol, type, reference, or file structure.
 globs: ["**/*.ts", "**/*.tsx"]
 ---
 
@@ -8,35 +8,36 @@ globs: ["**/*.ts", "**/*.tsx"]
 
 ## Purpose
 
-AI LLM agents working on this codebase lack a built-in language server. SCIP (Semantic Code Intelligence Protocol) fills that gap. A SCIP index of the TypeScript codebase is stored as a compact binary file. The `scip` CLI and `scip-typescript` indexer let an agent look up symbol definitions, find references, inspect type signatures, and navigate code semantically - the same operations an IDE performs with a language server - using only shell commands.
+AI LLM agents working on this codebase lack a built-in language server. SCIP (Semantic Code Intelligence Protocol) fills that gap. A SCIP index of the codebase is stored as a compact binary file. The `scip` CLI and a language-specific indexer (for this repo, `scip-typescript`) let an agent look up symbol definitions, find references, inspect type signatures, and navigate code semantically - the same operations an IDE performs with a language server - using only shell commands.
 
-Use SCIP whenever you need to understand **where** a symbol is defined, **who** references it, **what** its type signature is, or **how** a file's symbols are structured - especially before refactoring, renaming, or auditing for the Code Rules. Prefer SCIP queries over opening files blindly and scanning by eye; the index is precise, indexed by symbol, and avoids the context cost of reading large files.
+Use SCIP whenever you need to understand **where** a symbol is defined, **who** references it, **what** its type signature is, or **how** a file's symbols are structured - especially before refactoring, renaming, or auditing against the Code Rules. SCIP queries are precise (indexed by symbol), fast, and avoid the context cost of reading large files. Prefer SCIP over `grep` for any question that is fundamentally about a symbol, a type, a reference, or a file's structure.
 
-This repository's actual package name, version, and symbols are used in every example below. All queries have been verified against `tools/scip/index.scip`.
+## When to Use - PREFER SCIP OVER GREP
 
-## When to Use
+**Reach for SCIP, not `grep`, when any of the following are true.** These are semantic questions; a text search cannot answer them reliably. Text search finds the string, not the symbol - it misses aliases, re-exports, shadowing, imports, and type-only usages, and it returns every comment and string literal that happens to contain the name.
 
-**Use SCIP when:**
-- You need to find all references to a symbol (function, variable, type, interface, class) before renaming or refactoring.
-- You need to see the type signature or documentation of a symbol without opening its file.
-- You need to verify that a symbol is defined in the correct location per Code Rules (e.g., a `const` belongs in `./src/config/**`, an `interface` belongs in `./src/types/**`).
-- You need to find every file that imports or references a specific module.
-- You need to list all symbols defined in a file.
-- You need to check whether a function parameter's type is an `interface` declared in `./src/types/**` or an inline object type (a Code Rules violation).
-- You need to audit whether `export const` literals are scattered outside `./src/config/**`.
+| You are about to... | Use SCIP instead of `grep` because |
+|---|---|
+| Rename a symbol (function, variable, type, interface, class, constant) | `grep` finds the substring everywhere; SCIP returns every reference and the single definition, with line numbers and roles. |
+| Find all usages of a symbol before changing its signature | `grep` misses aliased imports (`import { foo as bar }`) and re-exports; SCIP follows the symbol identity. |
+| Check whether a symbol is defined in the right place per Code Rules | `grep` cannot tell definition from reference; SCIP `role=1` pinpoints the definition file. |
+| Inspect a symbol's type signature or JSDoc without opening the file | `grep` cannot return a signature; SCIP returns the `documentation` array with the signature and JSDoc. |
+| List what a file exports / defines | `grep` on `export` misses `export { x }` blocks and re-exports; SCIP lists every defined symbol precisely. |
+| Find every file that imports a given module's symbols | `grep` on the module path misses aliased and type-only imports; SCIP `role=0` on the exported symbols finds them all. |
+| Audit for symbols defined outside their required directory (e.g. `interface` outside `./src/types/**`) | `grep` cannot correlate "is an interface" with "is outside `src/types/`"; SCIP filters by symbol kind AND path in one query. |
 
 **Do NOT use SCIP when:**
 - You already know the exact file and line and just need to read it - use the Read tool.
-- You need exact TypeScript type information (resolved return types, object property contracts, call signatures with overloads) - use `npm run ts-inspect` (see the `ts-inspect.mdc` rule). SCIP gives static signature text; `ts-inspect` gives compiler-resolved semantics.
+- You need exact, compiler-resolved TypeScript type information (resolved return types, union member properties, overload call signatures at a specific call site) - use `ts-inspect` (see the `ts-inspect.mdc` rule). SCIP gives the **static** signature text as written; `ts-inspect` gives **compiler-resolved** semantics.
 - You need to check ESLint or TypeScript compiler errors - use `npx eslint` and `npx tsc --noEmit`.
-- You need to search for a text string (not a symbol) - use Grep.
+- You need a **plain text** search (a literal string, a config value, a comment, a regex over file contents) that is **not** about a symbol - use Grep.
 - The task is a single-file mechanical edit (rename a local variable, fix a typo).
 
 ## Tool Inventory
 
 ### npm scripts (defined in `package.json`)
 
-Always launch SCIP via `npm run`. The scripts handle paths and configuration consistently.
+Always launch SCIP via `npm run`. The scripts handle paths and configuration consistently. The canonical script names are:
 
 | Script | What it does |
 |--------|--------------|
@@ -47,14 +48,16 @@ Always launch SCIP via `npm run`. The scripts handle paths and configuration con
 | `npm run scip:sqlite` | Query the SQLite database (pass SQL after `--`) |
 | `npm run scip:snapshot` | Generate human-readable snapshot files with caret markers |
 
+> Adapt the script names if a repository uses different ones. The commands below assume the names above; substitute accordingly.
+
 ### Binaries and files
 
-| Tool | Path | Purpose |
-|------|------|---------|
-| `scip` CLI | `tools/scip/scip` (repo-relative, gitignored) | Underlying binary invoked by the npm scripts |
-| `scip-typescript` indexer | `npx scip-typescript index` | Underlying indexer invoked by `scip:index` |
-| SCIP index | `tools/scip/index.scip` (gitignored) | Binary index of the codebase (do not edit) |
-| SQLite database | `tools/scip/scip.db` (gitignored) | Generated by `scip:convert`; do not commit |
+| Tool | Purpose |
+|------|---------|
+| `scip` CLI | Underlying binary invoked by the npm scripts (download from [scip-code/scip releases](https://github.com/scip-code/scip/releases)) |
+| `scip-typescript` indexer | Underlying indexer invoked by `scip:index` (run via `npx scip-typescript index`) |
+| SCIP index | Binary index of the codebase (do not edit; gitignore it) |
+| SQLite database | Generated by `scip:convert`; do not commit (gitignore it) |
 
 ### `scip` CLI subcommands
 
@@ -94,48 +97,49 @@ The `-s` flag is **not** needed for `scip:stats`, `scip:convert`, or `scip:snaps
 ### Index structure
 
 An **Index** contains:
-- **Metadata**: `tool_info` (`name`: `"scip-typescript"`, `version`: `"0.4.0"`), `project_root` (URI-encoded absolute path), `text_document_encoding` (`1` = UTF-8).
+- **Metadata**: `tool_info` (`name`: the indexer name, e.g. `"scip-typescript"`, and its `version`), `project_root` (URI-encoded absolute path), `text_document_encoding` (`1` = UTF-8).
 - **Documents**: one per source file. Each document has a `relative_path`, a list of `occurrences`, and a list of `symbols`.
-- **External symbols**: symbols referenced but defined in external packages (`node_modules`). For this project, `external_symbols` is empty - `scip-typescript` indexes only project sources.
+- **External symbols**: symbols referenced but defined in external packages (`node_modules`). Some indexers leave this empty and index only project sources; others populate it.
 
-Verified metadata from this repo's index:
+Inspect metadata for any repo:
 
 ```bash
 npm run scip:json -s 2>/dev/null | jq '.metadata'
 ```
 
-```json
-{
-	"tool_info": { "name": "scip-typescript", "version": "0.4.0" },
-	"project_root": "file:///home/user/repositories/ts-inspect",
-	"text_document_encoding": 1
-}
-```
-
-The index has 53 documents (all under `src/`), 0 external symbols, and only role `1` (definition) plus `null` (reference) appear in JSON output.
-
 ### Symbol string format
 
-SCIP symbols are strings with a grammar. For this project, every symbol follows this shape:
+SCIP symbols are strings with a grammar. For `scip-typescript`, every symbol follows this shape:
 
 ```
-scip-typescript npm ts-inspect 0.1.0 src/config/`TsInspect-config.ts`/TS_INSPECT_TSCONFIG_PATH.
+<scheme> <manager> <package-name> <version> <file-path>/<symbol-descriptors>
+```
+
+Example (TypeScript):
+
+```
+scip-typescript npm my-package 1.0.0 src/config/`App-config.ts`/APP_API_PATH.
 ```
 
 Breaking it down:
 - `scip-typescript` - the scheme (indexer name)
 - `npm` - package manager
-- `ts-inspect` - package name (matches `package.json` `"name"`)
-- `0.1.0` - package version (matches `package.json` `"version"`)
-- `src/config/`TsInspect-config.ts`/` - file path (backtick-quoted filename)
-- `TS_INSPECT_TSCONFIG_PATH.` - the symbol descriptor:
-  - `#` suffix = type (interface, class, type alias)
-  - `.` suffix = term (variable, constant, function, property)
-  - `()` suffix = method
-  - `().` suffix = function
-  - `(paramName)` = parameter
+- `my-package` - package name (matches `package.json` `"name"`)
+- `1.0.0` - package version (matches `package.json` `"version"`)
+- `src/config/\`App-config.ts\`/` - file path (backtick-quoted filename)
+- `APP_API_PATH.` - the symbol descriptor
 
-Backticks (`` ` ``) escape filenames and identifiers that contain non-identifier characters (the `.` in `TsInspect-config.ts`). When filtering symbols with `test` in jq or `LIKE` in SQL, account for backticks around filenames: `` `TsInspect-config.ts` `` not `TsInspect-config.ts`.
+**Symbol descriptor suffixes:**
+
+| Suffix | Meaning | Example |
+|-----|---|---|
+| `#` | Type (interface, class, type alias) | `...commands-types.ts`/`AppCommand#` |
+| `.` | Term (variable, const, property) | `...App-config.ts`/`APP_API_PATH.` |
+| `().` | Function | `...inspect-signatures.ts`/`inspectSignatures().` |
+| `()` | Method | `...MyClass.ts`/`MyClass#myMethod()` |
+| `(paramName)` | Parameter | `...foo().`/`(params)` |
+
+Backticks (`` ` ``) escape filenames and identifiers that contain non-identifier characters (the `.` in `App-config.ts`). When filtering symbols with `test` in jq or `LIKE` in SQL, account for backticks around filenames: `` `App-config.ts` `` not `App-config.ts`.
 
 ### Occurrence ranges
 
@@ -143,17 +147,17 @@ Each occurrence has a **range** encoded as an array of integers (0-based):
 - `[line, startChar, endChar]` - single-line range (3 elements)
 - `[startLine, startChar, endLine, endChar]` - multi-line range (4 elements)
 
-Line numbers are 0-based. Add 1 when reporting to the user or comparing with editor line numbers.
+Line numbers are 0-based. **Add 1** when reporting to the user or comparing with editor line numbers.
 
 ### Symbol roles
 
 The `symbol_roles` field is a bitset:
-- `0` - Reference / read access (or field absent, treated as `0`)
+- `0` - Reference / read access (or field absent in JSON, treated as `0`)
 - `1` - Definition
 - `2` - Import
 - `4` - Write access
 
-In this project's index, only `1` (definition) and `null` (reference) appear. In JSON, `symbol_roles` may be `null` when absent - always coalesce with `// 0` in jq so filters stay consistent.
+In JSON, `symbol_roles` may be `null` when absent (reference) - always coalesce with `// 0` in jq so filters stay consistent. In the SQLite database, `role` is always a concrete integer: `1` for definition, `0` for reference.
 
 ### Documentation
 
@@ -161,21 +165,21 @@ Each symbol carries a `documentation` array. For TypeScript, the first entry is 
 
 ```
 ```ts
-var TS_INSPECT_TSCONFIG_PATH: string
+var APP_API_PATH: string
 ```
 ```
 
 Followed by JSDoc comments if present:
 
 ```
-Name of the TypeScript config the CLI loads through ts-morph.
+Base URL for the public API.
 ```
 
 For interfaces, the documentation includes the interface declaration plus each property:
 
 ```
 ```ts
-interface TsInspectQuery
+interface AppQuery
 ```
 ```ts
 (property) symbol: string | undefined
@@ -183,23 +187,9 @@ interface TsInspectQuery
 ```ts
 (property) location: string | undefined
 ```
-```ts
-(property) file: string | undefined
-```
 ```
 
 This is how you inspect a symbol's **type signature** and **JSDoc** without opening the file.
-
-### Symbol kind suffix cheat sheet
-
-| Suffix in symbol string | Meaning | Example from this repo |
-|--------------------------|---------|---------|
-| `#` | Type (interface, class, type alias) | `...commands-types.ts`/TsInspectCommand#` |
-| `.` | Term (variable, const, property) | `...TsInspect-config.ts`/TS_INSPECT_TSCONFIG_PATH.` |
-| `().` | Function | `...inspect-signatures.ts`/inspectSignatures().` |
-| `()` | Method | (not used in this repo; no classes with methods) |
-
-File paths in symbols are backtick-quoted: `` src/config/`TsInspect-config.ts`/ ``. Always include the backticks when matching file paths in symbol strings.
 
 ## Query Workflows
 
@@ -215,12 +205,12 @@ Convert the index once, then query with SQL. The SQLite database is much smaller
 npm run scip:convert
 ```
 
-This creates `tools/scip/scip.db`. Re-run it after `npm run scip:index` if you regenerate the index.
+Re-run it after `npm run scip:index` if you regenerate the index.
 
 **Step 2 - Query with `scip:sqlite`:**
 
 The database has these tables:
-- `documents` - one row per file (`id`, `relative_path`, `language`)
+- `documents` - one row per file (`id`, `relative_path`, `language`, `position_encoding`, `text`)
 - `global_symbols` - one row per symbol (`id`, `symbol`, `display_name`, `kind`, `documentation`, `signature`, `enclosing_symbol`, `relationships`)
 - `chunks` - line-range buckets within a document (`id`, `document_id`, `chunk_index`, `start_line`, `end_line`, `occurrences` BLOB)
 - `mentions` - links chunks to symbols (`chunk_id`, `symbol_id`, `role`)
@@ -231,19 +221,19 @@ The database has these tables:
 **Find all references to a symbol (by name substring):**
 
 ```bash
-npm run scip:sqlite -s -- "SELECT d.relative_path, m.role, gs.documentation FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE gs.symbol LIKE '%TsInspectCommand#' ORDER BY d.relative_path;"
+npm run scip:sqlite -s -- "SELECT d.relative_path, m.role FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE gs.symbol LIKE '%AppCommand#' ORDER BY d.relative_path;"
 ```
 
 **Find the definition file and signature for a symbol:**
 
 ```bash
-npm run scip:sqlite -s -- "SELECT gs.symbol, gs.documentation, d.relative_path FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id AND m.role = 1 JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE gs.symbol LIKE '%TsInspectCommandError#';"
+npm run scip:sqlite -s -- "SELECT gs.symbol, gs.documentation, d.relative_path FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id AND m.role = 1 JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE gs.symbol LIKE '%AppCommandError#';"
 ```
 
 **List all symbols defined in a specific file:**
 
 ```bash
-npm run scip:sqlite -s -- "SELECT gs.symbol, gs.documentation FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id AND m.role = 1 JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE d.relative_path = 'src/config/TsInspect-config.ts';"
+npm run scip:sqlite -s -- "SELECT gs.symbol, gs.documentation FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id AND m.role = 1 JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE d.relative_path = 'src/config/App-config.ts';"
 ```
 
 **Find all files that reference a given file's symbols (import audit):**
@@ -258,19 +248,19 @@ Note: SQLite `LIKE` is limited (no regex). For regex matching on symbols, use th
 
 The `npm run scip:json` command outputs the full index as a single JSON object. Pipe it through `jq` for expressive filtering. This loads the entire index into memory but allows cross-document joins in a single pass.
 
-**Always use `-s`** to suppress the npm preamble (see the "Critical" section above). **Always redirect stderr** with `2>/dev/null` - `scip-typescript` prints status warnings there. **Always coalesce `symbol_roles`** with `// 0` since the field may be `null`.
+**Always use `-s`** to suppress the npm preamble (see the "Critical" section above). **Always redirect stderr** with `2>/dev/null` - the indexer prints status warnings there. **Always coalesce `symbol_roles`** with `// 0` since the field may be `null` (reference).
 
 **Print all symbols defined in a file with their signatures:**
 
 ```bash
 npm run scip:json -s 2>/dev/null \
 | jq -r '.documents[]
-   | select(.relative_path == "src/config/TsInspect-config.ts")
+   | select(.relative_path == "src/config/App-config.ts")
    | .symbols[]
    | .symbol, .documentation[]'
 ```
 
-**Find all references to a symbol across all files:**
+**Find all references to a symbol across all files (Find All References):**
 
 ```bash
 npm run scip:json -s 2>/dev/null \
@@ -278,7 +268,7 @@ npm run scip:json -s 2>/dev/null \
    .documents[] as $doc
    | $doc.relative_path as $path
    | $doc.occurrences[]
-   | select(.symbol | test("TsInspectCommand#"))
+   | select(.symbol | test("AppCommand#"))
    | "\($path):\(.range[0]+1) role=\(.symbol_roles // 0) \(.symbol)"
 '
 ```
@@ -329,21 +319,21 @@ npm run scip:json -s 2>/dev/null \
 
 ### Strategy C: Snapshot (visual inspection)
 
-The `scip:snapshot` script generates files with caret (`^`) markers showing where each symbol occurs. Useful for debugging and visual inspection of a single file's semantic structure. The script already includes `--strict=false` (required because `scip-typescript` emits warnings for re-export files).
+The `scip:snapshot` script generates files with caret (`^`) markers showing where each symbol occurs. Useful for debugging and visual inspection of a single file's semantic structure. Repositories that index re-export files may need `--strict=false` (the indexer emits warnings for them).
 
 ```bash
 npm run scip:snapshot
 ```
 
-Then read any generated snapshot file under `tools/scip/scip-snapshot/` to see inline symbol annotations like:
+Then read any generated snapshot file under the snapshot output directory to see inline symbol annotations like:
 
 ```
-  export const TS_INSPECT_TSCONFIG_PATH: string = "tsconfigon";
-//             ^^^^^^^^^^^^^^^^^^^^^^^^ definition scip-typescript npm ts-inspect 0.1.0 src/config/`TsInspect-config.ts`/TS_INSPECT_TSCONFIG_PATH.
-//                                      documentation
-//                                      > ```ts
-//                                      > var TS_INSPECT_TSCONFIG_PATH: string
-//                                      > ```
+  export const APP_API_PATH: string = "/api/v1";
+//             ^^^^^^^^^^^ definition scip-typescript npm my-package 1.0.0 src/config/`App-config.ts`/APP_API_PATH.
+//                         documentation
+//                         > ```ts
+//                         > var APP_API_PATH: string
+//                         > ```
 ```
 
 ### Regenerating the index
@@ -354,40 +344,31 @@ After significant code changes, regenerate the index so queries reflect the curr
 npm run scip:index
 ```
 
-The indexer reads `tsconfig.json` automatically. If you use SQLite queries, re-run `npm run scip:convert` after regenerating.
+The TypeScript indexer reads `tsconfig.json` automatically. If you use SQLite queries, re-run `npm run scip:convert` after regenerating.
 
 ## Code Rules Integration Examples
 
-The Code Rules enforce strict architectural boundaries. Use SCIP to audit and navigate them. Every example below has been verified against this repo's actual index.
+The Code Rules enforce strict architectural boundaries. Use SCIP to audit and navigate them. The examples below use placeholder names (e.g. `App-config.ts`, `AppCommand`, `inspectSignatures`); substitute your project's real symbol names and paths.
 
 ### Example 1: Find a config constant's definition and signature
 
-Code Rules require all hardcoded configuration literals under `./src/config/**/*.ts`. To inspect the definition and signature of `TS_INSPECT_TSCONFIG_PATH` without opening the file:
+Code Rules require all hardcoded configuration literals under `./src/config/**/*.ts`. To inspect the definition and signature of a config constant without opening the file:
 
 ```bash
 npm run scip:json -s 2>/dev/null \
 | jq -r '
    .documents[]
    | .symbols[]
-   | select(.symbol | test("TS_INSPECT_TSCONFIG_PATH\\."))
+   | select(.symbol | test("APP_API_PATH\\."))
    | .documentation[]
 '
 ```
 
-Output:
-
-```
-```ts
-var TS_INSPECT_TSCONFIG_PATH: string
-```
-Name of the TypeScript config the CLI loads through ts-morph.
-```
-
-This confirms the symbol is a `string` const with JSDoc, defined in `src/config/TsInspect-config.ts` (per the symbol string path).
+This returns the `var APP_API_PATH: string` signature plus any JSDoc, and the symbol string tells you the defining file - confirming the constant lives under `src/config/` per the Code Rules.
 
 ### Example 2: Find all references to a config constant before refactoring
 
-Before changing `TS_INSPECT_MAX_TEXT_LENGTH`, find every file that references it to understand the blast radius:
+Before changing a shared constant, find every file that references it to understand the blast radius:
 
 ```bash
 npm run scip:json -s 2>/dev/null \
@@ -395,20 +376,12 @@ npm run scip:json -s 2>/dev/null \
    .documents[] as $doc
    | $doc.relative_path as $path
    | $doc.occurrences[]
-   | select(.symbol | test("TS_INSPECT_MAX_TEXT_LENGTH\\."))
+   | select(.symbol | test("MAX_TEXT_LENGTH\\."))
    | "\($path):\(.range[0]+1) role=\(.symbol_roles // 0)"
 '
 ```
 
-Output (verified):
-
-```
-src/config/TsInspect-config.ts:34 role=1
-src/helpers/text-bounding.ts:7 role=0
-src/helpers/text-bounding.ts:23 role=0
-```
-
-`role=1` is the definition in `TsInspect-config.ts`; `role=0` are the two usages in `text-bounding.ts`. This confirms the constant is imported via the `@config/` alias and not re-declared inline (no DRY violation).
+`role=1` is the definition in the config file; `role=0` are the usages in other modules. This confirms the constant is imported via the `@config/` alias and not re-declared inline (no DRY violation) - something `grep` cannot distinguish because it would surface every comment and string that contains `MAX_TEXT_LENGTH`.
 
 ### Example 3: Audit config literals defined outside `./src/config/**`
 
@@ -429,13 +402,7 @@ npm run scip:json -s 2>/dev/null \
 '
 ```
 
-Output (verified):
-
-```
-src/resolvers/resolve-location.ts  ```ts var LOCATION_PATTERN: RegExp ```
-```
-
-Review each result: `LOCATION_PATTERN` is a file-local constant not exported outside its module. If it were exported and shared, it would belong in `./src/config/**` per the Code Rules.
+Review each result: a file-local constant not exported outside its module may be acceptable; an exported and shared one belongs in `./src/config/**` per the Code Rules. A `grep` for `export const [A-Z]` cannot restrict the result set to "outside `src/config/`" in one pass, and it would also match type aliases and interfaces.
 
 ### Example 4: Audit interface declarations outside `./src/types/**`
 
@@ -456,11 +423,11 @@ npm run scip:json -s 2>/dev/null \
 '
 ```
 
-Output (verified): empty - all `interface` declarations in this repo correctly live under `src/types/`.
+If the output is empty, all `interface` declarations correctly live under `src/types/`. Repeat with `test("type [A-Z]"; "")` for `type` aliases.
 
 ### Example 5: Inspect a function's signature and JSDoc without opening the file
 
-To see the full type signature and JSDoc of `inspectSignatures`:
+To see the full type signature and JSDoc of a function before calling or refactoring it:
 
 ```bash
 npm run scip:json -s 2>/dev/null \
@@ -472,26 +439,11 @@ npm run scip:json -s 2>/dev/null \
 '
 ```
 
-Output (verified, first lines):
-
-```
-```ts
-function inspectSignatures(params: InspectSignaturesParams): TsInspectSignatureDescription[]
-```
-Inspect all signatures of a type, preserving overloads.
-
-Overloads are never collapsed into a single guessed signature:
-`getCallSignatures()` / `getConstructSignatures()` return every signature.
-```ts
-(parameter) params: InspectSignaturesParams
-```
-```
-
 The `documentation` array includes the signature, JSDoc, and each parameter's type. This gives you the exact parameters and return type without reading the file - useful before calling the function or refactoring its signature.
 
 ### Example 6: Find all references to a type before refactoring
 
-Before changing `TsInspectCommand` (a string literal union in `./src/types/**`), find every file that references it:
+Before changing a shared type (e.g. a string literal union in `./src/types/**`), find every file that references it:
 
 ```bash
 npm run scip:json -s 2>/dev/null \
@@ -499,34 +451,16 @@ npm run scip:json -s 2>/dev/null \
    .documents[] as $doc
    | $doc.relative_path as $path
    | $doc.occurrences[]
-   | select(.symbol | test("TsInspectCommand#"))
+   | select(.symbol | test("AppCommand#"))
    | "\($path):\(.range[0]+1) role=\(.symbol_roles // 0)"
 '
 ```
 
-Output (verified, 13 occurrences):
-
-```
-src/types/commands-types.ts:12 role=1
-src/types/commands-types.ts:27 role=0
-src/types/commands-types.ts:35 role=0
-src/types/result-types.ts:5 role=0
-src/types/result-types.ts:33 role=0
-src/types/result-types.ts:43 role=0
-src/handlers/build-envelopes.ts:6 role=0
-src/handlers/build-envelopes.ts:111 role=0
-src/handlers/build-envelopes.ts:115 role=0
-src/cli/parse-arguments.ts:7 role=0
-src/cli/parse-arguments.ts:65 role=0
-src/cli/parse-arguments.ts:65 role=0
-src/index.ts:6 role=0
-```
-
-`role=1` is the definition at `src/types/commands-types.ts:12`; the rest are references. This is the SCIP equivalent of an IDE "Find All References" - use it before any rename or signature change to understand the blast radius.
+`role=1` is the definition in the types file; the rest are references. This is the SCIP equivalent of an IDE "Find All References" - use it before any rename or signature change to understand the blast radius. `grep` would only find the literal text `AppCommand`, missing aliased imports and re-exports.
 
 ### Example 7: List all symbols in a file to understand its structure
 
-Before editing `src/types/query-types.ts`, list its symbols to confirm it exports only type definitions (a Code Rules requirement for `./src/types/**`):
+Before editing a file, list its symbols to confirm it owns only the concern its path suggests (e.g. a `./src/types/**` file should export only type definitions):
 
 ```bash
 npm run scip:json -s 2>/dev/null \
@@ -538,71 +472,67 @@ npm run scip:json -s 2>/dev/null \
 '
 ```
 
-This reveals every interface, type alias, class, and exported symbol defined in the file.
+This reveals every interface, type alias, class, and exported symbol defined in the file - far more precise than `grep`-ing for `export`.
 
 ### Example 8: Inspect a class constructor and its parameter type
 
-To inspect `TsInspectCommandError` (the one class in this repo) and its constructor signature:
+To inspect a class and its constructor signature (per Code Rules, object parameters - not positional args):
 
 ```bash
 npm run scip:json -s 2>/dev/null \
 | jq -r '
    .documents[]
    | .symbols[]
-   | select(.symbol | test("TsInspectCommandError#"))
+   | select(.symbol | test("AppCommandError#"))
    | .documentation[]
 '
 ```
 
-Output (verified):
+This confirms the constructor takes a params object (per Code Rules: object parameters, not positional args). You can then query that parameter type's properties to see its shape.
 
-```
-```ts
-class TsInspectCommandError
-```
-Error raised by command modules to signal a query-level failure.
-Carries the stable error code, a human-readable message, and optional
-ambiguity candidates when the failure is an ambiguous symbol lookup.
-```ts
-(property) code: TsInspectErrorCode
-```
-```ts
-(property) candidates: TsInspectSymbolCandidate[] | undefined
-```
-```ts
-constructor(params: TsInspectCommandErrorParams): TsInspectCommandError
-```
-...
-```ts
-(parameter) params: TsInspectCommandErrorParams
-```
-```
+## Anti-pattern: defaulting to `grep` for semantic questions
 
-This confirms the constructor takes a `TsInspectCommandErrorParams` object (per Code Rules: object parameters, not positional args). You can then query that parameter type's properties to see its shape.
+The most common failure mode is reaching for `grep`/`rg` when the question is actually about a **symbol**, not a **string**. Before you run a text search, ask:
+
+> Is this question about a symbol (function, variable, type, interface, class, constant) - its definition, its references, its signature, or where it is defined? Then use SCIP.
+
+Concrete contrasts:
+
+| Question | `grep` answer (imprecise) | SCIP answer (precise) |
+|---|---|---|
+| "Where is `handleSubmit` defined?" | Every line containing `handleSubmit` - including comments, string literals, and references. | One row: `role=1`, exact file and line. |
+| "Who calls `inspectSignatures`?" | Lines containing the text, missing aliased imports `import { inspectSignatures as x }`. | Every `role=0` occurrence across the codebase. |
+| "Is `MAX_TEXT_LENGTH` defined in `src/config/`?" | Search the name, then visually check each path. | One query joins definition + path; empty result means a violation. |
+| "What are `getButtonStyle`'s parameters?" | Open the file and read the signature. | `documentation` array returns the signature text without opening the file. |
+| "What does `query-types.ts` export?" | `grep "export"` - misses `export { x }` blocks and re-exports, includes comments. | `symbols[]` lists every defined symbol precisely. |
+
+If you find yourself about to `grep` for an identifier that names a function, type, interface, class, or constant, **stop and use SCIP instead**.
 
 ## Best Practices for Agents
 
-1. **Always launch SCIP via `npm run`**: Use `npm run scip:index`, `npm run scip:stats`, `npm run scip:json`, `npm run scip:convert`, `npm run scip:sqlite`, `npm run scip:snapshot`. Never call `tools/scip/scip` or `sqlite3` directly - the npm scripts handle paths and flags consistently.
+1. **Always launch SCIP via `npm run`**: Use `npm run scip:index`, `npm run scip:stats`, `npm run scip:json`, `npm run scip:convert`, `npm run scip:sqlite`, `npm run scip:snapshot`. Never call the `scip` binary or `sqlite3` directly - the npm scripts handle paths and flags consistently.
 
 2. **Use `-s` with `scip:json` and `scip:sqlite`**: `npm run` prints a preamble to stdout that breaks `jq` and pollutes query output. Always use `npm run scip:json -s 2>/dev/null | jq ...` and `npm run scip:sqlite -s -- "SQL"`. The `-s` flag is not needed for the other scripts unless their output is piped to a parser. For `scip:sqlite`, always pass the SQL query after `--` so npm forwards it to `sqlite3`.
 
-3. **Regenerate before auditing**: Run `npm run scip:index` before querying if significant code has changed since the index was built. Check the index file's modification time with `ls -l tools/scip/index.scip`.
+3. **Regenerate before auditing**: Run `npm run scip:index` before querying if significant code has changed since the index was built. Check the index file's modification time to decide.
 
-4. **Prefer SQLite for repeated lookups**: If you will run multiple queries, convert once with `npm run scip:convert` and query the `tools/scip/scip.db` database. The JSON + jq approach re-parses the full index on every invocation. Re-run `npm run scip:convert` after `npm run scip:index`.
+4. **Prefer SQLite for repeated lookups**: If you will run multiple queries, convert once with `npm run scip:convert` and query the database. The JSON + jq approach re-parses the full index on every invocation. Re-run `npm run scip:convert` after `npm run scip:index`.
 
-5. **Coalesce `symbol_roles` with `// 0`**: The field may be `null` in JSON when absent. Use `(.symbol_roles // 0)` in jq so reference filters and output stay consistent.
+5. **Coalesce `symbol_roles` with `// 0`**: The field may be `null` in JSON when absent (reference). Use `(.symbol_roles // 0)` in jq so reference filters and output stay consistent. In SQLite, `role` is always a concrete integer (`0` or `1`).
 
-6. **Account for backticks in symbol names**: File paths in symbols are backtick-quoted (`` `TsInspect-config.ts` ``). Escape backticks in jq `test` patterns, or use `contains` instead of `test` for file-path matching.
+6. **Account for backticks in symbol names**: File paths in symbols are backtick-quoted (`` `App-config.ts` ``). Escape backticks in jq `test` patterns, or use `contains` instead of `test` for file-path matching. In SQLite `LIKE`, the backticks are literal characters in the `symbol` column.
 
 7. **Ranges are 0-based**: SCIP ranges are 0-based. Add 1 to the line number when comparing with editor line numbers or when reporting to the user.
 
 8. **`role = 1` is definition, `role = 0` is reference**: This is the key distinction for "Find References" and "Go to Definition" workflows.
 
-9. **Do not commit the index or database**: `tools/scip/` is in `.gitignore`. The index and database are build artifacts. Regenerate them as needed.
+9. **Do not commit the index or database**: The index and database are build artifacts. Add them to `.gitignore`. Regenerate them as needed.
 
-10. **Scope queries to `src/`**: The index may include type definitions from `node_modules` or generated files. Filter by `startswith("src/")` to focus on project source.
+10. **Scope queries to your source directory**: The index may include type definitions from `node_modules` or generated files. Filter by `startswith("src/")` (or your project's source root) to focus on project source.
 
-11. **SCIP gives static signatures, not resolved types**: For compiler-resolved type information (e.g., what a function's return type resolves to at a specific call site, or the properties of a union type), use `npm run ts-inspect` instead (see the `ts-inspect.mdc` rule).
+11. **SCIP gives static signatures, not resolved types**: For compiler-resolved type information (e.g., what a function's return type resolves to at a specific call site, or the properties of a union type), use `ts-inspect` instead (see the `ts-inspect.mdc` rule).
+
+12. **Prefer SCIP for "Find References" and "Go to Definition"**; prefer `ts-inspect` for "what is the resolved type here?". They are complementary: SCIP is the dependency/reference graph; `ts-inspect` is the compiler's type resolver.
 
 ## Quick Reference
 
@@ -633,3 +563,59 @@ npm run scip:sqlite -s -- "SELECT d.relative_path, m.role FROM global_symbols gs
 # Find the definition of a symbol (SQLite)
 npm run scip:sqlite -s -- "SELECT gs.symbol, gs.documentation, d.relative_path FROM global_symbols gs JOIN mentions m ON m.symbol_id = gs.id AND m.role = 1 JOIN chunks c ON c.id = m.chunk_id JOIN documents d ON d.id = c.document_id WHERE gs.symbol LIKE '%SYMBOL_NAME%';"
 ```
+
+## Setup (for a new repository)
+
+To enable SCIP in a repository that does not yet have it configured:
+
+1. **Add the indexer as a dev dependency** (TypeScript):
+
+   ```bash
+   npm install -D @sourcegraph/scip-typescript
+   ```
+
+2. **Download the `scip` CLI** from [scip-code/scip releases](https://github.com/scip-code/scip/releases) and place it at a known path (e.g. `tools/scip/scip`):
+
+   ```bash
+   mkdir -p tools/scip
+   env \
+     TAG="v0.9.0" \
+     OS="$(uname -s | tr '[:upper:]' '[:lower:]')" \
+     ARCH="$(uname -m | sed -e 's/x86_64/amd64/')" \
+     bash -c 'curl -L "https://github.com/scip-code/scip/releases/download/$TAG/scip-$OS-$ARCH.tar.gz"' \
+   | tar xzf - -C tools/scip scip
+   chmod +x tools/scip/scip
+   ```
+
+   Verify it runs: `tools/scip/scip --version`.
+
+3. **Add the npm scripts** to `package.json` (adjust the `scip` binary path and the index output path to taste):
+
+   ```json
+   "scripts": {
+     "scip:index": "scip-typescript index --output tools/scip/index.scip",
+     "scip:stats": "tools/scip/scip stats --from tools/scip/index.scip",
+     "scip:json": "tools/scip/scip print --json tools/scip/index.scip",
+     "scip:convert": "tools/scip/scip expt-convert --output tools/scip/scip.db tools/scip/index.scip",
+     "scip:sqlite": "sqlite3 tools/scip/scip.db",
+     "scip:snapshot": "tools/scip/scip snapshot --from tools/scip/index.scip --to tools/scip/scip-snapshot --strict=false"
+   }
+   ```
+
+   For non-TypeScript projects, replace the `scip:index` command with the matching language indexer invocation (see the [SCIP indexers list](https://github.com/sourcegraph?tab=repositories&q=scip)).
+
+4. **Gitignore the artifacts** (`.gitignore`):
+
+   ```gitignore
+   # scip
+   /tools/scip
+   ```
+
+5. **Build the initial index** and verify:
+
+   ```bash
+   npm run scip:index
+   npm run scip:stats
+   ```
+
+6. **Regenerate after significant code changes** so queries reflect the current source. Re-run `npm run scip:convert` if you use SQLite queries.
