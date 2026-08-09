@@ -50,6 +50,7 @@ import {
 	SETUP_FLAG_FORCE,
 	SETUP_FLAG_SILENT,
 	SETUP_FLAG_YES,
+	SETUP_INIT_CWD_ENV_VAR,
 	SETUP_PACKAGE_JSON_FILENAME,
 	SETUP_PACKAGE_NAME,
 	SETUP_RULES_SOURCE_DIR,
@@ -587,6 +588,27 @@ function resolveConsumerRoot(
 	params: ResolveConsumerRootParams,
 ): string | undefined {
 	const startDir: string = params.startDir;
+
+	// During `npm install`, npm sets INIT_CWD to the directory where the user
+	// ran the command. process.cwd() inside a postinstall script points at the
+	// package's own directory inside node_modules, so INIT_CWD is the only
+	// reliable way to reach the actual consumer project root.
+	const initCwd: string | undefined = process.env[SETUP_INIT_CWD_ENV_VAR];
+	if (
+		initCwd !== undefined
+		&& initCwd.length > 0
+	) {
+		const initCwdPackageJson: string = join(
+			initCwd,
+			SETUP_PACKAGE_JSON_FILENAME,
+		);
+		if (
+			existsSync(initCwdPackageJson) === true
+		) {
+			return initCwd;
+		}
+	}
+
 	let currentDir: string = resolve(startDir);
 	const root: string = parsePath(currentDir).root;
 
@@ -602,7 +624,17 @@ function resolveConsumerRoot(
 		if (
 			existsSync(candidatePath) === true
 		) {
-			return currentDir;
+			// Skip this package's own root (inside node_modules) and keep
+			// walking up to the real consumer project.
+			const isOwnRoot: boolean = isThisPackageJson(
+				candidatePath,
+			);
+
+			if (
+				isOwnRoot === false
+			) {
+				return currentDir;
+			}
 		}
 
 		const parentDir: string = dirname(currentDir);

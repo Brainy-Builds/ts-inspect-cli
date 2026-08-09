@@ -73,6 +73,9 @@ export const SETUP_PACKAGE_JSON_FILENAME: string = "package.json";
 /** Package `name` field used to identify this package's own root (not the consumer's). */
 export const SETUP_PACKAGE_NAME: string = "ts-inspect-cli";
 
+/** Environment variable npm sets to the real project root during lifecycle scripts. */
+export const SETUP_INIT_CWD_ENV_VAR: string = "INIT_CWD";
+
 /** Exit code emitted when `setup` completes without an unrecoverable error. */
 export const SETUP_EXIT_CODE_SUCCESS: number = 0;
 
