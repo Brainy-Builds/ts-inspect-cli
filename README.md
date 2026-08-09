@@ -24,6 +24,32 @@ npm install -D ts-inspect
 
 The package ships a `ts-inspect` bin and a programmatic API. It requires Node.js `>=20.19.0`.
 
+### Rule / Skill auto-install for AI agents
+
+`npm install -D ts-inspect` runs a `postinstall` hook that installs agent guidance into the consumer project:
+
+- `.cursor/rules/ts-inspect.mdc` - Cursor rule
+- `.claude/skills/ts-inspect/SKILL.md` - Claude Code skill
+- `AGENTS.md` - appended between `<!-- ts-inspect:start -->` / `<!-- ts-inspect:end -->` sentinels for Codex, Gemini CLI, and other Agent Skills-compatible tools
+
+To skip auto-install:
+
+```bash
+npm install -D ts-inspect --ignore-scripts
+```
+
+To re-run setup manually:
+
+```bash
+npx ts-inspect setup [flags]
+```
+
+Flags: `--cursor`, `--claude`, `--agents` (select targets; default: all), `--force` (overwrite even if differs), `--silent` / `--yes` (never prompt, for CI / postinstall), `--dry-run` (print what would be written, write nothing).
+
+Supported IDEs and agents: Cursor, Claude Code, Codex, Gemini CLI, GitHub Copilot, OpenCode, and any tool that follows the Agent Skills open standard ([https://agentskills.io/](https://agentskills.io/)).
+
+The generated rule/skill files are intended to be committed to the consumer repo so the whole team shares the same agent guidance.
+
 ## CLI usage
 
 ```bash
@@ -138,32 +164,6 @@ const result = await runTsInspect([
 ```
 
 The result is the same envelope the CLI prints: `{ ok: true, command, query, result }` or `{ ok: false, command, query, error }`.
-
-## Rule / Skill auto-install for AI agents
-
-`npm install -D ts-inspect` runs a `postinstall` hook that installs agent guidance into the consumer project:
-
-- `.cursor/rules/ts-inspect.mdc` - Cursor rule
-- `.claude/skills/ts-inspect/SKILL.md` - Claude Code skill
-- `AGENTS.md` - appended between `<!-- ts-inspect:start -->` / `<!-- ts-inspect:end -->` sentinels for Codex, Gemini CLI, and other Agent Skills-compatible tools
-
-To skip auto-install:
-
-```bash
-npm install -D ts-inspect --ignore-scripts
-```
-
-To re-run setup manually:
-
-```bash
-npx ts-inspect setup [flags]
-```
-
-Flags: `--cursor`, `--claude`, `--agents` (select targets; default: all), `--force` (overwrite even if differs), `--silent` / `--yes` (never prompt, for CI / postinstall), `--dry-run` (print what would be written, write nothing).
-
-Supported IDEs and agents: Cursor, Claude Code, Codex, Gemini CLI, GitHub Copilot, OpenCode, and any tool that follows the Agent Skills open standard ([https://agentskills.io/](https://agentskills.io/)).
-
-The generated rule/skill files are intended to be committed to the consumer repo so the whole team shares the same agent guidance.
 
 ## Overloads, unions, generics
 
