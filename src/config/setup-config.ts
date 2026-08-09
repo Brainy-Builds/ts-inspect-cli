@@ -71,7 +71,7 @@ export const SETUP_AGENTS_SOURCE_PATH: string = "rules/AGENTS.md";
 export const SETUP_PACKAGE_JSON_FILENAME: string = "package.json";
 
 /** Package `name` field used to identify this package's own root (not the consumer's). */
-export const SETUP_PACKAGE_NAME: string = "ts-inspect";
+export const SETUP_PACKAGE_NAME: string = "ts-inspect-cli";
 
 /** Exit code emitted when `setup` completes without an unrecoverable error. */
 export const SETUP_EXIT_CODE_SUCCESS: number = 0;

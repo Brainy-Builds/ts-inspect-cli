@@ -1,5 +1,5 @@
 {
-    "name": "ts-inspect",
+    "name": "ts-inspect-cli",
     "version": "0.1.0",
     "description": "A read-only TypeScript semantic inspection CLI built on ts-morph",
     "keywords": [
@@ -95,10 +95,10 @@
     },
     "repository": {
         "type": "git",
-        "url": "https://github.com/LeoMarinDev/ts-inspect.git"
+        "url": "https://github.com/LeoMarinDev/ts-inspect-cli.git"
     },
-    "homepage": "https://github.com/LeoMarinDev/ts-inspect#readme",
+    "homepage": "https://github.com/LeoMarinDev/ts-inspect-cli#readme",
     "bugs": {
-        "url": "https://github.com/LeoMarinDev/ts-inspect/issues"
+        "url": "https://github.com/LeoMarinDev/ts-inspect-cli/issues"
     }
 }

@@ -621,7 +621,7 @@ function resolveConsumerRoot(
 
 /**
  * Walk up from a module URL looking for this package's own root (the
- * directory whose `package.json` has `name` equal to `"ts-inspect"`).
+ * directory whose `package.json` has `name` equal to `"ts-inspect-cli"`).
  *
  * Works both under `tsx` (where `import.meta.url` points at `src/cli/setup.ts`)
  * and under the bundled `dist/` output (where `import.meta.url` points at the
@@ -814,7 +814,7 @@ function ensureParentDir(
  * walking up rather than throwing during postinstall.
  *
  * @param {string} packageJsonPath - Absolute path to a `package.json` file.
- * @returns {boolean} `true` when the `name` field equals `"ts-inspect"`.
+ * @returns {boolean} `true` when the `name` field equals `"ts-inspect-cli"`.
  */
 function isThisPackageJson(
 	packageJsonPath: string,

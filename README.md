@@ -19,14 +19,14 @@ Agents often need exact type information but should not dump source files into c
 ## Install
 
 ```bash
-npm install -D ts-inspect
+npm install -D ts-inspect-cli
 ```
 
 The package ships a `ts-inspect` bin and a programmatic API. It requires Node.js `>=20.19.0`.
 
 ### Rule / Skill auto-install for AI agents
 
-`npm install -D ts-inspect` runs a `postinstall` hook that installs agent guidance into the consumer project:
+`npm install -D ts-inspect-cli` runs a `postinstall` hook that installs agent guidance into the consumer project:
 
 - `.cursor/rules/ts-inspect.mdc` - Cursor rule
 - `.claude/skills/ts-inspect/SKILL.md` - Claude Code skill
@@ -35,7 +35,7 @@ The package ships a `ts-inspect` bin and a programmatic API. It requires Node.js
 To skip auto-install:
 
 ```bash
-npm install -D ts-inspect --ignore-scripts
+npm install -D ts-inspect-cli --ignore-scripts
 ```
 
 To re-run setup manually:
@@ -155,7 +155,7 @@ The package exports `runTsInspect` for programmatic use. It performs no stdout w
 ```ts
 import {
 	runTsInspect,
-} from "ts-inspect";
+} from "ts-inspect-cli";
 
 const result = await runTsInspect([
 	"params",
@@ -212,8 +212,8 @@ npm run build
 
 ## Links
 
-- GitHub: [https://github.com/LeoMarinDev/ts-inspect](https://github.com/LeoMarinDev/ts-inspect)
-- npm: [https://www.npmjs.com/package/ts-inspect](https://www.npmjs.com/package/ts-inspect)
+- GitHub: [https://github.com/LeoMarinDev/ts-inspect-cli](https://github.com/LeoMarinDev/ts-inspect-cli)
+- npm: [https://www.npmjs.com/package/ts-inspect-cli](https://www.npmjs.com/package/ts-inspect-cli)
 - ts-morph: [https://ts-morph.com](https://ts-morph.com)
 - Agent Skills open standard: [https://agentskills.io/](https://agentskills.io/)
 
