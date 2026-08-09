@@ -1,11 +1,12 @@
 ---
-description: Use ts-inspect for exact TypeScript semantic type information instead of reading many source files or guessing from call sites.
+description: Use ts-inspect for exact TypeScript semantic type information (parameters, return types, properties, signatures, definitions, type at a location) instead of reading many source files or guessing from call sites.
 globs: ["**/*.ts", "**/*.tsx"]
+alwaysApply: false
 ---
 
 # ts-inspect: Semantic Type Information
 
-When an agent needs compiler-derived TypeScript information, prefer the local read-only `ts-inspect` CLI over opening many source files, guessing types from call sites, or plain-text grep for semantic questions.
+When an agent needs compiler-derived TypeScript information, prefer the local read-only `ts-inspect` CLI over opening many source files, guessing types from call sites, or plain-text grep for semantic questions. It answers compiler-resolved questions through ts-morph.
 
 ## How to run
 
@@ -13,26 +14,26 @@ When an agent needs compiler-derived TypeScript information, prefer the local re
 ts-inspect <command> <symbol|location|file>
 ```
 
-If the bin is not on `PATH`, use:
+Prefer `npx ts-inspect` for portability, since the bin may not be on `PATH` in every project:
 
 ```bash
 npx ts-inspect <command> <symbol|location|file>
 ```
 
-The CLI outputs compact deterministic JSON to stdout. It never modifies source files.
+The CLI outputs compact deterministic JSON to stdout and never modifies source files.
 
 ## Command cheat-sheet
 
-- Function parameters: `ts-inspect params getButtonStyle`
-- Resolved return type: `ts-inspect return notifyIndexNowPaths`
-- Object/interface properties: `ts-inspect properties GetButtonStyleParams`
+- Function parameters: `ts-inspect params handleSubmit`
+- Resolved return type: `ts-inspect return fetchUser`
+- Object/interface properties: `ts-inspect properties UserConfig`
 - Type of a symbol: `ts-inspect type getButtonStyle`
-- Type at a location: `ts-inspect type src/transform/slug/generate-slug.ts:4:17`
+- Type at a location: `ts-inspect type src/path/to/file.ts:4:17`
 - Signatures (overloads preserved): `ts-inspect signature getButtonStyle`
 - Declarations: `ts-inspect definition generateSlug`
-- Precise snapshot at a location: `ts-inspect at src/hooks/notifyIndexNow.ts:10:15`
-- Module imports: `ts-inspect imports src/hooks/notifyIndexNow.ts`
-- Module exports: `ts-inspect exports src/transform/slug/generate-slug.ts`
+- Precise snapshot at a location: `ts-inspect at src/hooks/useAuth.ts:10:15`
+- Module imports: `ts-inspect imports src/hooks/useAuth.ts`
+- Module exports: `ts-inspect exports src/utils/format.ts`
 
 ## Usage hierarchy
 
@@ -74,6 +75,25 @@ ts-inspect at src/path/to/file.ts:LINE:COLUMN
 ```
 
 Ambiguous bare-name lookups return an `AMBIGUOUS_SYMBOL` error with candidate declarations - never a silent first match.
+
+## When to prefer ts-inspect over grep
+
+Semantic questions (symbol definition, references, signatures, type at a location) belong to `ts-inspect` (resolved types and signatures) and SCIP (find-references, dependency graphs); plain text/string search belongs to `ripgrep`. Before running a text search, ask whether the question is about a symbol and its type - if so, use `ts-inspect`, not `grep`.
+
+| Question | Tool |
+|----------|------|
+| What are this function's parameters? | `ts-inspect params` |
+| What is the resolved return type? | `ts-inspect return` |
+| What properties does this interface have? | `ts-inspect properties` |
+| Where is this symbol defined? | `ts-inspect definition` |
+| Find all references to a symbol? | SCIP (see `scip-tools.mdc` rule) |
+| Plain text/string search? | `ripgrep` |
+| Compiler validation? | `tsc --noEmit` |
+| Lint/style? | ESLint |
+
+## Complementary tools
+
+`ts-inspect` is for resolved types and signatures; SCIP is for find-references and dependency graphs; `tsc --noEmit` is for compiler validation; ESLint is for lint. They are complementary, not competing. Prefer `ts-inspect` for "what is the resolved type here?"; prefer SCIP for "find references" and "go to definition across the whole codebase".
 
 ## Read-only guarantee
 

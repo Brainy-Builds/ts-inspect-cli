@@ -119,7 +119,7 @@ describe(
 
 				expect(caughtError).toBeInstanceOf(TsInspectCommandError);
 				expect(caughtError?.code).toBe("INVALID_COMMAND");
-				expect(caughtError?.message).toBe("No command provided. Expected one of: params, return, properties, type, signature, definition, at, imports, exports.");
+				expect(caughtError?.message).toBe("No command provided. Expected one of: params, return, properties, type, signature, definition, at, imports, exports. Or run \"ts-inspect setup\" to install AI agent rules.");
 			},
 		);
 
@@ -133,7 +133,7 @@ describe(
 				});
 
 				expect(caughtError?.code).toBe("INVALID_COMMAND");
-				expect(caughtError?.message).toBe("Unknown command \"bogus\". Expected one of: params, return, properties, type, signature, definition, at, imports, exports.");
+				expect(caughtError?.message).toBe("Unknown command \"bogus\". Expected one of: params, return, properties, type, signature, definition, at, imports, exports. Or run \"ts-inspect setup\" to install AI agent rules.");
 			},
 		);
 	},

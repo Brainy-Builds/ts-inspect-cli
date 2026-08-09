@@ -44,7 +44,7 @@ function parseTsInspectArguments(
 	) {
 		const missingCommandError: TsInspectCommandError = new TsInspectCommandError({
 			code: "INVALID_COMMAND",
-			message: "No command provided. Expected one of: params, return, properties, type, signature, definition, at, imports, exports.",
+			message: "No command provided. Expected one of: params, return, properties, type, signature, definition, at, imports, exports. Or run \"ts-inspect setup\" to install AI agent rules.",
 		});
 		throw missingCommandError;
 	}
@@ -57,7 +57,7 @@ function parseTsInspectArguments(
 	) {
 		const invalidCommandError: TsInspectCommandError = new TsInspectCommandError({
 			code: "INVALID_COMMAND",
-			message: `Unknown command "${commandToken}". Expected one of: params, return, properties, type, signature, definition, at, imports, exports.`,
+			message: `Unknown command "${commandToken}". Expected one of: params, return, properties, type, signature, definition, at, imports, exports. Or run "ts-inspect setup" to install AI agent rules.`,
 		});
 		throw invalidCommandError;
 	}

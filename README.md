@@ -2,6 +2,16 @@
 
 A read-only TypeScript semantic inspection CLI built on [ts-morph](https://ts-morph.com). It answers compiler-derived questions about any TypeScript repository (`params`, `return`, `properties`, `type`, `signature`, `definition`, `at`, `imports`, `exports`) with compact, deterministic JSON intended for consumption by AI coding agents.
 
+## Sponsor
+
+<div align="center">
+
+<a href="https://brainybuilds.com/" target="_blank" rel="noopener noreferrer"><img src="https://brainybuilds.com/favicon.svg" alt="Brainy Builds" width="42" height="42" /> **Brainy Builds**</a>
+
+ts-inspect is sponsored by [BrainyBuilds](https://brainybuilds.com/). Thank you for supporting the project!
+
+</div>
+
 ## Purpose
 
 Agents often need exact type information but should not dump source files into context. `ts-inspect` returns small semantic summaries - parameter lists, resolved types, object property contracts, signatures, declaration locations - computed by the TypeScript compiler through ts-morph, not by grep or string parsing.
@@ -129,6 +139,32 @@ const result = await runTsInspect([
 
 The result is the same envelope the CLI prints: `{ ok: true, command, query, result }` or `{ ok: false, command, query, error }`.
 
+## Rule / Skill auto-install for AI agents
+
+`npm install -D ts-inspect` runs a `postinstall` hook that installs agent guidance into the consumer project:
+
+- `.cursor/rules/ts-inspect.mdc` - Cursor rule
+- `.claude/skills/ts-inspect/SKILL.md` - Claude Code skill
+- `AGENTS.md` - appended between `<!-- ts-inspect:start -->` / `<!-- ts-inspect:end -->` sentinels for Codex, Gemini CLI, and other Agent Skills-compatible tools
+
+To skip auto-install:
+
+```bash
+npm install -D ts-inspect --ignore-scripts
+```
+
+To re-run setup manually:
+
+```bash
+npx ts-inspect setup [flags]
+```
+
+Flags: `--cursor`, `--claude`, `--agents` (select targets; default: all), `--force` (overwrite even if differs), `--silent` / `--yes` (never prompt, for CI / postinstall), `--dry-run` (print what would be written, write nothing).
+
+Supported IDEs and agents: Cursor, Claude Code, Codex, Gemini CLI, GitHub Copilot, OpenCode, and any tool that follows the Agent Skills open standard ([https://agentskills.io/](https://agentskills.io/)).
+
+The generated rule/skill files are intended to be committed to the consumer repo so the whole team shares the same agent guidance.
+
 ## Overloads, unions, generics
 
 - Overloaded functions: every call signature is returned; none are collapsed.
@@ -173,6 +209,13 @@ npm run build
 ```
 
 `npm run build` bundles `src/` into `dist/` via [tsup](https://tsup.egoist.dev/) (esbuild). The ESM bundle inlines all `@`-prefixed path aliases and extensionless internal imports, so the emitted JavaScript resolves under plain Node without any runtime loader or post-processing. `src/index.ts` (library API) and `src/ts-inspect.ts` (CLI bin) are the two bundle entries.
+
+## Links
+
+- GitHub: [https://github.com/LeoMarinDev/ts-inspect](https://github.com/LeoMarinDev/ts-inspect)
+- npm: [https://www.npmjs.com/package/ts-inspect](https://www.npmjs.com/package/ts-inspect)
+- ts-morph: [https://ts-morph.com](https://ts-morph.com)
+- Agent Skills open standard: [https://agentskills.io/](https://agentskills.io/)
 
 ## License
 

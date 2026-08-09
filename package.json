@@ -2,6 +2,21 @@
     "name": "ts-inspect",
     "version": "0.1.0",
     "description": "A read-only TypeScript semantic inspection CLI built on ts-morph",
+    "keywords": [
+        "typescript",
+        "ts-morph",
+        "cli",
+        "ai",
+        "llm",
+        "agent",
+        "semantic",
+        "types",
+        "code-navigation",
+        "cursor",
+        "claude",
+        "codex",
+        "agent-skills"
+    ],
     "license": "MIT",
     "author": {
         "name": "Leo Marinchenko",
@@ -26,7 +41,8 @@
         }
     },
     "files": [
-        "dist"
+        "dist",
+        "rules"
     ],
     "engines": {
         "node": ">=20.19.0"
@@ -34,6 +50,7 @@
     "scripts": {
         "build": "tsup",
         "prepublishOnly": "npm run build",
+        "postinstall": "node dist/ts-inspect.js setup --silent",
         "typecheck": "tsc --noEmit",
         "lint:fix": "eslint . --fix",
         "test": "vitest",
@@ -75,5 +92,13 @@
     },
     "publishConfig": {
         "access": "public"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/LeoMarinDev/ts-inspect.git"
+    },
+    "homepage": "https://github.com/LeoMarinDev/ts-inspect#readme",
+    "bugs": {
+        "url": "https://github.com/LeoMarinDev/ts-inspect/issues"
     }
 }
