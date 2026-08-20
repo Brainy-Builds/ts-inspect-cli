@@ -1,6 +1,6 @@
 {
     "name": "ts-inspect-cli",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "A read-only TypeScript semantic inspection CLI built on ts-morph",
     "keywords": [
         "typescript",
@@ -34,7 +34,7 @@
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "bin": {
-        "ts-inspect": "./dist/ts-inspect.js"
+        "ts-inspect": "dist/ts-inspect.js"
     },
     "exports": {
         ".": {
