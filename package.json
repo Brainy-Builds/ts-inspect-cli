@@ -18,10 +18,16 @@
         "agent-skills"
     ],
     "license": "MIT",
-    "author": {
-        "name": "Leo Marinchenko",
-        "url": "https://github.com/LeoMarinDev"
-    },
+    "authors": [
+        {
+            "name": "Leo Marinchenko",
+            "url": "https://github.com/LeoMarinDev"
+        },
+        {
+            "name": "Brainy Builds",
+            "url": "https://github.com/Brainy-Builds"
+        }
+    ],
     "type": "module",
     "sideEffects": false,
     "main": "./dist/index.js",
@@ -96,10 +102,10 @@
     },
     "repository": {
         "type": "git",
-        "url": "https://github.com/LeoMarinDev/ts-inspect-cli.git"
+        "url": "https://github.com/Brainy-Builds/ts-inspect-cli.git"
     },
-    "homepage": "https://github.com/LeoMarinDev/ts-inspect-cli#readme",
+    "homepage": "https://github.com/Brainy-Builds/ts-inspect-cli#readme",
     "bugs": {
-        "url": "https://github.com/LeoMarinDev/ts-inspect-cli/issues"
+        "url": "https://github.com/Brainy-Builds/ts-inspect-cli/issues"
     }
 }

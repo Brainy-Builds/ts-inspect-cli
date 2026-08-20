@@ -8,7 +8,7 @@ A read-only TypeScript semantic inspection CLI built on [ts-morph](https://ts-mo
 
 <a href="https://brainybuilds.com/" target="_blank" rel="noopener noreferrer"><img src="https://brainybuilds.com/favicon.svg" alt="Brainy Builds" width="42" height="42" /> **Brainy Builds**</a>
 
-ts-inspect is sponsored by [BrainyBuilds](https://brainybuilds.com/). Thank you for supporting the project!
+ts-inspect is sponsored by [Brainy Builds](https://brainybuilds.com/). Thank you for supporting the project!
 
 </div>
 
@@ -212,7 +212,7 @@ npm run build
 
 ## Links
 
-- GitHub: [https://github.com/LeoMarinDev/ts-inspect-cli](https://github.com/LeoMarinDev/ts-inspect-cli)
+- GitHub: [https://github.com/Brainy-Builds/ts-inspect-cli](https://github.com/Brainy-Builds/ts-inspect-cli)
 - npm: [https://www.npmjs.com/package/ts-inspect-cli](https://www.npmjs.com/package/ts-inspect-cli)
 - ts-morph: [https://ts-morph.com](https://ts-morph.com)
 - Agent Skills open standard: [https://agentskills.io/](https://agentskills.io/)
